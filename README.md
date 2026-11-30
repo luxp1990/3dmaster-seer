@@ -13,6 +13,9 @@
 > 🧭 **找核心代码？** 解析器、模型数据与 OpenGL 渲染的共享核心已迁移至 **[3dmaster-core](https://github.com/luxp1990/3dmaster-core)**，本仓只保留 Seer 宿主外壳（插件入口、Viewer、打包），并以 git submodule 引用 core。下载安装包仍在本仓 [Releases](https://github.com/luxp1990/3dmaster-seer/releases) 里。
 > **Looking for the core code?** The shared core (parsers, model data, OpenGL renderer) now lives in **[3dmaster-core](https://github.com/luxp1990/3dmaster-core)**; this repo keeps only the Seer host shell and consumes the core as a git submodule. Downloads remain in this repo's [Releases](https://github.com/luxp1990/3dmaster-seer/releases).
 
+> 🤖 **懒得自己手动下载配置？** 直接把下方 **[AI Agent 一键安装 Prompt](#-ai-agent-一键安装-prompt)** 复制发给你的 AI Agent（Antigravity / Claude Code / Cursor / Grok 等），它就能自动下载最新版并指导你完成安装！
+> **Let an AI Agent install it for you:** Copy the **[AI Agent Install Prompt](#-ai-agent-install-prompt)** below and send it to your AI Agent (Antigravity, Claude Code, Cursor, Grok, etc.) to download, stage, and walk you through the setup!
+
 ---
 
 ## 💡 为什么做这个项目？
@@ -53,6 +56,19 @@
 ## 📦 安装指南
 
 > 前提：先安装好 [Seer](https://1218.io) 本体并确认能正常运行；本项目是 Seer 的插件，不能独立使用。
+
+### 🤖 AI Agent 一键安装 Prompt
+
+把下面这段话直接复制发送给你的 AI Agent：
+
+```text
+请帮我在当前 Windows 电脑上安装或更新 Seer 的 3D 预览插件 3dmaster-seer（仓库：https://github.com/luxp1990/3dmaster-seer）：
+1. 不要从源码编译！直接从该仓库 GitHub Releases 获取最新版本的预编译包（`3dmaster-seer-v*-windows-x64.zip`，内含全部运行时依赖）。
+2. 检测我电脑上安装的是微软商店版 Seer 还是传统/便携版 Seer；如果 Seer 正在运行且需要覆盖更新已加载的 DLL，先提醒我关闭 Seer。
+3. 压缩包内文件是平铺的，请将其解压到一个独立的 `3dmaster` 文件夹中（例如 `D:\Tools\SeerPlugins\3dmaster`；传统/便携版也可放在 `<Seer安装目录>\plugins\3dmaster`）。不要把文件散放在 `plugins` 根目录，也不要使用 `seerstepviewer` 等旧名称。
+4. 重要：微软商店版 Seer 的已启用插件列表保存在沙盒 `uwp.ini` 的二进制 `@Variant(MapInfoList ...)` 字段中，仅放置文件不会自动启用，且严禁手动修改二进制 `uwp.ini`。
+5. 准备好 `3dmaster` 目录后，请明确告诉我具体路径，并引导我自己动手完成最后一步：打开「Seer 设置 → 插件」，移除冲突的旧插件（如 `seerstepviewer`），点击「添加插件」选择你准备好的 `3dmaster` 文件夹并勾选启用，然后指导我选一个 `.stp` / `.step` 文件按空格验证效果。
+```
 
 ### 方式一：通过 Seer 设置界面导入（推荐，兼容微软商店版）
 1. 从 [Release 页面](https://github.com/luxp1990/3dmaster-seer/releases) 下载最新发行版压缩包（如 `3dmaster-seer-v1.2.4-windows-x64.zip`；请以下载页的最新版本为准，不要安装旧版本），解压到一个新建的文件夹中（如命名为 `3dmaster`；压缩包内的文件是平铺的，没有顶层文件夹）。
@@ -145,6 +161,19 @@ That motivated me to build **3dmaster-seer**, powered by the industrial-grade **
 ### Installation
 
 > Prerequisite: [Seer](https://1218.io) itself must be installed and working first; this is a plugin and cannot run standalone.
+
+#### 🤖 AI Agent Install Prompt
+
+Copy and paste the following prompt to your AI Agent:
+
+```text
+Please install or update the 3dmaster-seer 3D preview plugin for Seer on my Windows PC (repo: https://github.com/luxp1990/3dmaster-seer):
+1. Do NOT build from source! Download the latest prebuilt release archive (`3dmaster-seer-v*-windows-x64.zip`, which already bundles all runtime dependencies) from GitHub Releases.
+2. Detect whether I have the Microsoft Store edition or the classic/portable edition of Seer. If Seer is running and DLLs need to be overwritten, ask me to close Seer first.
+3. The archive files are flat (no top-level directory). Extract them into a dedicated folder named `3dmaster` (e.g., `D:\Tools\SeerPlugins\3dmaster`, or `<Seer>\plugins\3dmaster` for classic/portable Seer). Do not scatter files in the `plugins` root or use legacy names like `seerstepviewer`.
+4. IMPORTANT: The Microsoft Store edition of Seer stores registered plugins inside a binary `@Variant(MapInfoList ...)` field in `uwp.ini`. Merely placing files in a folder will NOT auto-enable the plugin, and you must NEVER binary-patch `uwp.ini`.
+5. Once the `3dmaster` folder is ready, tell me its exact path and instruct me to complete the final step manually in the Seer UI: open "Seer Settings -> Plugins", remove any conflicting legacy plugin (such as `seerstepviewer`), click "Add Plugin", select the `3dmaster` folder, ensure it is checked/enabled, and then guide me to test by pressing Spacebar on a `.stp` / `.step` file.
+```
 
 1. Download the latest archive (e.g., `3dmaster-seer-v1.2.4-windows-x64.zip` — always take the newest release from the page, do not install an old version) from the [Releases](https://github.com/luxp1990/3dmaster-seer/releases) page, and extract it into a new folder (e.g. named `3dmaster`; the archive's files are flat, with no top-level folder inside).
 2. Open **Seer Settings -> Plugins**.
