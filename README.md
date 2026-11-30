@@ -50,15 +50,17 @@
 
 ## 📦 安装指南
 
+> 前提：先安装好 [Seer](https://1218.io) 本体并确认能正常运行；本项目是 Seer 的插件，不能独立使用。
+
 ### 方式一：通过 Seer 设置界面导入（推荐，兼容微软商店版）
-1. 从 [Release 页面](https://github.com/luxp1990/3dmaster-seer/releases) 下载最新发行版压缩包（如 `3dmaster-seer-v1.2.1-windows-x64.zip`）并解压。
+1. 从 [Release 页面](https://github.com/luxp1990/3dmaster-seer/releases) 下载最新发行版压缩包（如 `3dmaster-seer-v1.2.4-windows-x64.zip`；请以下载页的最新版本为准，不要安装旧版本），解压到一个新建的文件夹中（如命名为 `3dmaster`；压缩包内的文件是平铺的，没有顶层文件夹）。
 2. 打开 Seer 设置 -> 进入 **插件** 界面。
-3. 点击 **添加插件**，选择解压后的目录（包含 `3dmaster.dll` 和 `plugin.json`）。
+3. 点击 **添加插件**，选择上一步解压出的文件夹（其中包含 `3dmaster.dll` 和 `plugin.json`）。
 4. 确保列表中 `3dmaster` 处于**勾选启用**状态。
 5. 在文件资源管理器中选中任一支持的 3D/CAD 模型，按下 **空格键** 即可预览。
 
 ### 方式二：手动放置目录（传统安装版 / 便携版）
-将解压后的文件夹放入 Seer 安装目录的 `plugins` 文件夹中：
+将解压出的文件夹命名为 `3dmaster`（若已是该名则不用改），整体放入 Seer 安装目录的 `plugins` 文件夹中，最终结构如下（不要把压缩包里的文件直接散放进 `plugins` 根目录）：
 ```text
 Seer安装目录\plugins\3dmaster\
 ├── 3dmaster.dll
@@ -133,13 +135,15 @@ That motivated me to build **3dmaster-seer**, powered by the industrial-grade **
 
 ### Installation
 
-1. Download the latest archive (e.g., `3dmaster-seer-v1.2.1-windows-x64.zip`) from the [Releases](https://github.com/luxp1990/3dmaster-seer/releases) page and extract it.
+> Prerequisite: [Seer](https://1218.io) itself must be installed and working first; this is a plugin and cannot run standalone.
+
+1. Download the latest archive (e.g., `3dmaster-seer-v1.2.4-windows-x64.zip` — always take the newest release from the page, do not install an old version) from the [Releases](https://github.com/luxp1990/3dmaster-seer/releases) page, and extract it into a new folder (e.g. named `3dmaster`; the archive's files are flat, with no top-level folder inside).
 2. Open **Seer Settings -> Plugins**.
-3. Click **Add Plugin** and select the extracted folder (containing `3dmaster.dll` and `plugin.json`).
+3. Click **Add Plugin** and select the folder you extracted into (containing `3dmaster.dll` and `plugin.json`).
 4. Ensure `3dmaster` is checked/enabled in the plugin list.
 5. Select any supported 3D/CAD file in Windows File Explorer and press **Spacebar** to preview!
 
-*(For classic/portable Seer, you can also copy the extracted `3dmaster` folder directly into `<Seer>\plugins\3dmaster\`.)*
+*(For classic/portable Seer, you can also copy the extracted folder — renamed to `3dmaster` if needed — into `<Seer>\plugins\`, so that `3dmaster.dll` ends up directly at `<Seer>\plugins\3dmaster\3dmaster.dll`; do not scatter the archive's files into the `plugins` root.)*
 
 ### Sister Project
 
