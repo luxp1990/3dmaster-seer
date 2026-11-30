@@ -33,6 +33,8 @@
 
 ## 🌟 核心特性
 
+![3dmaster-seer STEP 预览效果](docs/images/preview-heart-stp.png)
+
 - ⚡ **原生嵌入不卡死**：基于官方 Seer SDK 与 Qt6 C++ 原生动态库架构，几何解析与离散全程在后台子线程异步执行，宿主不假死。
 - 🛠️ **全格式工业支持**：
   - **STEP / STP** (`.step`, `.stp`)：完整装配体结构树、材质固有色渲染与拓扑实体解析。
@@ -58,6 +60,9 @@
 3. 点击 **添加插件**，选择上一步解压出的文件夹（其中包含 `3dmaster.dll` 和 `plugin.json`）。
 4. 确保列表中 `3dmaster` 处于**勾选启用**状态。
 5. 在文件资源管理器中选中任一支持的 3D/CAD 模型，按下 **空格键** 即可预览。
+
+> **🤖 给使用 AI Agent 自动安装的用户 / AI Agent 的提示**：
+> 微软商店版 Seer 将已注册插件保存在沙盒 `uwp.ini` 的二进制 `@Variant(MapInfoList ...)` 字段中，**仅把文件放进插件目录不会自动启用插件**。如果由 AI Agent 协助下载或更新 `3dmaster` 目录，**Agent 不应直接修改二进制 `uwp.ini`**，而应明确提醒使用者**由本人手动在 Seer 界面完成最后一步**：进入 **Seer 设置 → 插件**，移除旧的冲突插件（如 `seerstepviewer`），点击 **添加插件** 选择 `3dmaster` 目录并**勾选启用**。
 
 ### 方式二：手动放置目录（传统安装版 / 便携版）
 将解压出的文件夹命名为 `3dmaster`（若已是该名则不用改），整体放入 Seer 安装目录的 `plugins` 文件夹中，最终结构如下（不要把压缩包里的文件直接散放进 `plugins` 根目录）：
@@ -121,6 +126,8 @@ That motivated me to build **3dmaster-seer**, powered by the industrial-grade **
 
 ### Key Features
 
+![3dmaster-seer STEP preview](docs/images/preview-heart-stp.png)
+
 - ⚡ **Non-Blocking Native Architecture**: Built on the official Seer SDK and Qt6 C++. Geometry parsing and B-Rep tessellation run asynchronously in a background thread so Seer never freezes.
 - 🛠️ **Wide Format Support**:
   - **STEP / STP** (`.step`, `.stp`): Full assembly tree, native material/face colors, and B-Rep solid parsing.
@@ -142,6 +149,9 @@ That motivated me to build **3dmaster-seer**, powered by the industrial-grade **
 3. Click **Add Plugin** and select the folder you extracted into (containing `3dmaster.dll` and `plugin.json`).
 4. Ensure `3dmaster` is checked/enabled in the plugin list.
 5. Select any supported 3D/CAD file in Windows File Explorer and press **Spacebar** to preview!
+
+> **🤖 Note for users installing via an AI Agent (and for AI Agents)**:
+> The Microsoft Store edition of Seer stores registered plugins inside a binary `@Variant(MapInfoList ...)` field in `uwp.ini`, so **merely copying files into a plugin directory will NOT auto-enable `3dmaster`**. An AI Agent should **not** attempt to binary-patch `uwp.ini`; instead, after preparing the `3dmaster` folder, **the Agent must remind the user to complete the final step manually in the Seer UI**: open **Seer Settings → Plugins**, remove any old conflicting plugin (e.g. `seerstepviewer`), click **Add Plugin**, select the `3dmaster` folder, and ensure it is checked/enabled.
 
 *(For classic/portable Seer, you can also copy the extracted folder — renamed to `3dmaster` if needed — into `<Seer>\plugins\`, so that `3dmaster.dll` ends up directly at `<Seer>\plugins\3dmaster\3dmaster.dll`; do not scatter the archive's files into the `plugins` root.)*
 
