@@ -8,8 +8,29 @@
 #include <QDateTime>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QFileInfo>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 static QString getSettingsFilePath() {
+#ifdef _WIN32
+    HMODULE hMod = nullptr;
+    if (::GetModuleHandleExW(
+            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+            reinterpret_cast<LPCWSTR>(&getSettingsFilePath),
+            &hMod) && hMod != nullptr) {
+        wchar_t buf[1024] = {};
+        DWORD len = ::GetModuleFileNameW(hMod, buf, 1024);
+        if (len > 0 && len < 1024) {
+            QString dllDir = QFileInfo(QString::fromWCharArray(buf, static_cast<int>(len))).absolutePath();
+            QString dllIni = QDir(dllDir).filePath("3dmaster.ini");
+            if (QFileInfo::exists(dllIni)) {
+                return dllIni;
+            }
+        }
+    }
+#endif
     QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     QDir().mkpath(appDataDir);
     return QDir(appDataDir).filePath("3dmaster.ini");
