@@ -91,6 +91,8 @@ Seer安装目录\plugins\3dmaster\
 
 ## 💻 编译构建
 
+> **普通用户无需自行编译！** [Releases 页面](https://github.com/luxp1990/3dmaster-seer/releases)已提供开箱即用的预编译版本（内置 `3dmaster.dll`、OCCT 8.0、TBB 及 VC++ 运行时，无需安装 Visual Studio、Qt 或 OCCT），直接按上方「📦 安装指南」下载解压即可使用。以下仅面向需要从源码二次开发或自行构建的开发者：
+
 - **环境依赖**：Windows 10 / 11 (x64)、Visual Studio 2022 (MSVC v143, C++17)、Qt 6.8.2 (MSVC 2022 64-bit)、OpenCASCADE Technology (OCCT) 8.0.0、Seer SDK。
 ```powershell
 cd 3dmaster
