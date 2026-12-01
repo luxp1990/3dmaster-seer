@@ -19,6 +19,27 @@ jobs:
         with:
           submodules: true
 
+      - name: Stamp version from tag
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          # Steps run at the repository root, so the manifest path is 3dmaster/plugin.json.
+          $version = "${{ github.ref_name }}" -replace '^v', ''
+          if ([string]::IsNullOrWhiteSpace($version)) {
+            throw "github.ref_name yielded an empty version after stripping the leading v."
+          }
+          $pluginJson = "3dmaster/plugin.json"
+          $text = Get-Content -LiteralPath $pluginJson -Raw
+          $pattern = '("version"\s*:\s*")[^"]*"'
+          $hits = [regex]::Matches($text, $pattern)
+          if ($hits.Count -ne 1) {
+            throw "Expected exactly 1 version replacement in $pluginJson, got $($hits.Count)."
+          }
+          $stamped = $text -replace $pattern, "`${1}$version`""
+          $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+          [System.IO.File]::WriteAllText((Resolve-Path -LiteralPath $pluginJson).Path, $stamped, $utf8NoBom)
+          Write-Host "Stamped $pluginJson version to $version"
+
       - name: Install Qt 6.8
         uses: jurplel/install-qt-action@v4
         with:
@@ -203,7 +224,7 @@ jobs:
           $tagLabel = if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME } else { 'dev' }
           $zipName = "3dmaster-seer-$tagLabel-windows-x64.zip"
           Write-Host "4. Compressing $zipName..."
-          Compress-Archive -Path "$distDir/*" -DestinationPath $zipName -CompressionLevel Optimal
+          Compress-Archive -Path $distDir -DestinationPath $zipName -CompressionLevel Optimal
           $sizeMb = [math]::Round((Get-Item $zipName).Length / 1MB, 2)
           Write-Host "Packaged successfully: $zipName ($sizeMb MB)"
           echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
@@ -226,9 +247,10 @@ jobs:
           }
           $notes = "### 3dmaster for Windows Seer (Full Edition with OpenCASCADE 8.0.0)`n`n" +
                    "Supported formats: STEP (.stp, .step), IGES (.igs, .iges), glTF (.gltf, .glb), 3MF, STL, OBJ, PLY, OFF, PRT.`n`n" +
-                   "**Installation:**`n" +
-                   "1. Download and extract ``$($env:ZIP_NAME)```n" +
-                   "2. Copy all extracted files into your Seer plugin directory: ``C:\Program Files (x86)\Seer\plugins\3dmaster\```n" +
-                   "3. Restart Seer."
+                   "**Installation / upgrade:**`n" +
+                   "1. Quit Seer completely.`n" +
+                   "2. Download and extract ``$($env:ZIP_NAME)``. The archive contains a top-level ``3dmaster`` folder.`n" +
+                   "3. Delete the old plugin folder entirely (``3dmaster``, and any legacy names such as ``seerstepviewer`` or ``3dmaster-old``). Do not keep two copies, and do not extract over the old folder.`n" +
+                   "4. Place the new ``3dmaster`` folder into the Seer ``plugins`` directory, or add that folder from Seer Settings -> Plugins, and enable only the new plugin."
 
           gh release create $tag $env:ZIP_NAME --title "3dmaster-seer $tag (Full OCCT Edition)" --notes "$notes"

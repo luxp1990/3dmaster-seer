@@ -64,24 +64,25 @@
 ```text
 请帮我在当前 Windows 电脑上安装或更新 Seer 的 3D 预览插件 3dmaster-seer（仓库：https://github.com/luxp1990/3dmaster-seer）：
 1. 不要从源码编译！直接从该仓库 GitHub Releases 获取最新版本的预编译包（`3dmaster-seer-v*-windows-x64.zip`，内含全部运行时依赖）。
-2. 检测我电脑上安装的是微软商店版 Seer 还是传统/便携版 Seer；如果 Seer 正在运行且需要覆盖更新已加载的 DLL，先提醒我关闭 Seer。
-3. 压缩包内文件是平铺的，请将其解压到一个独立的 `3dmaster` 文件夹中（例如 `D:\Tools\SeerPlugins\3dmaster`；传统/便携版也可放在 `<Seer安装目录>\plugins\3dmaster`）。不要把文件散放在 `plugins` 根目录，也不要使用 `seerstepviewer` 等旧名称。
+2. 检测我电脑上安装的是微软商店版 Seer 还是传统/便携版 Seer。升级前先让我完全退出 Seer，不要在 Seer 仍在运行时覆盖插件文件。
+3. 压缩包解压后得到一个顶层 `3dmaster` 文件夹（内含 `3dmaster.dll`、`plugin.json` 及运行库）。先删掉整个旧插件文件夹，包括旧的 `3dmaster`，以及任何旧名字的文件夹（如 `seerstepviewer`、`3dmaster-old`），不要保留两个；再把新版 `3dmaster` 文件夹整体放到目标位置（例如 `D:\Tools\SeerPlugins\3dmaster`；传统/便携版也可放在 `<Seer安装目录>\plugins\3dmaster`）。不要往旧文件夹里覆盖解压，也不要把文件散放在 `plugins` 根目录。
 4. 重要：微软商店版 Seer 的已启用插件列表保存在沙盒 `uwp.ini` 的二进制 `@Variant(MapInfoList ...)` 字段中，仅放置文件不会自动启用，且严禁手动修改二进制 `uwp.ini`。
-5. 准备好 `3dmaster` 目录后，请明确告诉我具体路径，并引导我自己动手完成最后一步：打开「Seer 设置 → 插件」，移除冲突的旧插件（如 `seerstepviewer`），点击「添加插件」选择你准备好的 `3dmaster` 文件夹并勾选启用，然后指导我选一个 `.stp` / `.step` 文件按空格验证效果。
+5. 新版文件夹放好后，请明确告诉我具体路径，并引导我自己动手完成最后一步：打开「Seer 设置 → 插件」，确认启用的只有新版这一个（移除 `seerstepviewer` 等旧插件）；若列表里还没有它，点击「添加插件」选择该 `3dmaster` 文件夹并勾选启用，然后指导我选一个 `.stp` / `.step` 文件按空格验证效果。
 ```
 
 ### 方式一：通过 Seer 设置界面导入（推荐，兼容微软商店版）
-1. 从 [Release 页面](https://github.com/luxp1990/3dmaster-seer/releases) 下载最新发行版压缩包（如 `3dmaster-seer-v1.2.4-windows-x64.zip`；请以下载页的最新版本为准，不要安装旧版本），解压到一个新建的文件夹中（如命名为 `3dmaster`；压缩包内的文件是平铺的，没有顶层文件夹）。
-2. 打开 Seer 设置 -> 进入 **插件** 界面。
-3. 点击 **添加插件**，选择上一步解压出的文件夹（其中包含 `3dmaster.dll` 和 `plugin.json`）。
-4. 确保列表中 `3dmaster` 处于**勾选启用**状态。
-5. 在文件资源管理器中选中任一支持的 3D/CAD 模型，按下 **空格键** 即可预览。
+1. 从 [Release 页面](https://github.com/luxp1990/3dmaster-seer/releases) 下载最新发行版压缩包（如 `3dmaster-seer-v1.2.5-windows-x64.zip`；请以下载页的最新版本为准，不要安装旧版本）。解压后得到一个 `3dmaster` 文件夹（其中包含 `3dmaster.dll` 和 `plugin.json`）。
+2. **升级**：先完全退出 Seer，删掉整个旧的 `3dmaster` 文件夹，连同任何旧名字的文件夹（如 `seerstepviewer`、`3dmaster-old`）一并删掉，不要保留两个。不要往旧文件夹里覆盖解压。
+3. 把新版 `3dmaster` 文件夹整体放到任意位置（传统/便携版也可直接放进 Seer 的 `plugins` 目录）。
+4. 打开 Seer 设置 -> 进入 **插件** 界面，点击 **添加插件**，选择这个 `3dmaster` 文件夹。
+5. 确认列表里启用的只有新版 `3dmaster` 一个，并处于**勾选启用**状态。
+6. 在文件资源管理器中选中任一支持的 3D/CAD 模型，按下 **空格键** 即可预览。
 
 > **🤖 给使用 AI Agent 自动安装的用户 / AI Agent 的提示**：
-> 微软商店版 Seer 将已注册插件保存在沙盒 `uwp.ini` 的二进制 `@Variant(MapInfoList ...)` 字段中，**仅把文件放进插件目录不会自动启用插件**。如果由 AI Agent 协助下载或更新 `3dmaster` 目录，**Agent 不应直接修改二进制 `uwp.ini`**，而应明确提醒使用者**由本人手动在 Seer 界面完成最后一步**：进入 **Seer 设置 → 插件**，移除旧的冲突插件（如 `seerstepviewer`），点击 **添加插件** 选择 `3dmaster` 目录并**勾选启用**。
+> 微软商店版 Seer 将已注册插件保存在沙盒 `uwp.ini` 的二进制 `@Variant(MapInfoList ...)` 字段中，**仅把文件放进插件目录不会自动启用插件**。如果由 AI Agent 协助下载或更新，**Agent 不应直接修改二进制 `uwp.ini`**。升级时先完全退出 Seer，删掉整个旧文件夹（含 `seerstepviewer`、`3dmaster-old` 等旧名，不要留两份），再放入新版 `3dmaster` 文件夹；不要往旧文件夹里覆盖解压。然后提醒使用者**由本人手动在 Seer 界面完成最后一步**：进入 **Seer 设置 → 插件**，确认启用的只有新版一个；若尚未登记，点击 **添加插件** 选择该 `3dmaster` 文件夹并**勾选启用**。
 
 ### 方式二：手动放置目录（传统安装版 / 便携版）
-将解压出的文件夹命名为 `3dmaster`（若已是该名则不用改），整体放入 Seer 安装目录的 `plugins` 文件夹中，最终结构如下（不要把压缩包里的文件直接散放进 `plugins` 根目录）：
+将解压得到的 `3dmaster` 文件夹整体放入 Seer 安装目录的 `plugins` 文件夹中。升级时先完全退出 Seer，删掉 `plugins` 里旧的 `3dmaster` 以及 `seerstepviewer`、`3dmaster-old` 等旧名字文件夹，再放入新版文件夹；不要往旧文件夹里覆盖解压。最终结构如下：
 ```text
 Seer安装目录\plugins\3dmaster\
 ├── 3dmaster.dll
@@ -169,22 +170,23 @@ Copy and paste the following prompt to your AI Agent:
 ```text
 Please install or update the 3dmaster-seer 3D preview plugin for Seer on my Windows PC (repo: https://github.com/luxp1990/3dmaster-seer):
 1. Do NOT build from source! Download the latest prebuilt release archive (`3dmaster-seer-v*-windows-x64.zip`, which already bundles all runtime dependencies) from GitHub Releases.
-2. Detect whether I have the Microsoft Store edition or the classic/portable edition of Seer. If Seer is running and DLLs need to be overwritten, ask me to close Seer first.
-3. The archive files are flat (no top-level directory). Extract them into a dedicated folder named `3dmaster` (e.g., `D:\Tools\SeerPlugins\3dmaster`, or `<Seer>\plugins\3dmaster` for classic/portable Seer). Do not scatter files in the `plugins` root or use legacy names like `seerstepviewer`.
+2. Detect whether I have the Microsoft Store edition or the classic/portable edition of Seer. Before an upgrade, have me quit Seer completely. Do not overwrite plugin files while Seer is running.
+3. Extracting the zip yields a top-level `3dmaster` folder (containing `3dmaster.dll`, `plugin.json`, and the runtimes). First delete the entire old plugin folder, including the previous `3dmaster` directory and any legacy-named folders such as `seerstepviewer` or `3dmaster-old`. Do not keep two copies. Then place the new `3dmaster` folder as a whole (for example `D:\Tools\SeerPlugins\3dmaster`, or `<Seer>\plugins\3dmaster` for classic/portable Seer). Do not extract over the old folder, and do not scatter files into the `plugins` root.
 4. IMPORTANT: The Microsoft Store edition of Seer stores registered plugins inside a binary `@Variant(MapInfoList ...)` field in `uwp.ini`. Merely placing files in a folder will NOT auto-enable the plugin, and you must NEVER binary-patch `uwp.ini`.
-5. Once the `3dmaster` folder is ready, tell me its exact path and instruct me to complete the final step manually in the Seer UI: open "Seer Settings -> Plugins", remove any conflicting legacy plugin (such as `seerstepviewer`), click "Add Plugin", select the `3dmaster` folder, ensure it is checked/enabled, and then guide me to test by pressing Spacebar on a `.stp` / `.step` file.
+5. Once the new folder is in place, tell me its exact path and instruct me to finish manually in the Seer UI: open "Seer Settings -> Plugins", confirm that only the new plugin is enabled (remove `seerstepviewer` and any other old entries). If it is not listed yet, click "Add Plugin", select that `3dmaster` folder, ensure it is checked/enabled, and then guide me to test by pressing Spacebar on a `.stp` / `.step` file.
 ```
 
-1. Download the latest archive (e.g., `3dmaster-seer-v1.2.4-windows-x64.zip` — always take the newest release from the page, do not install an old version) from the [Releases](https://github.com/luxp1990/3dmaster-seer/releases) page, and extract it into a new folder (e.g. named `3dmaster`; the archive's files are flat, with no top-level folder inside).
-2. Open **Seer Settings -> Plugins**.
-3. Click **Add Plugin** and select the folder you extracted into (containing `3dmaster.dll` and `plugin.json`).
-4. Ensure `3dmaster` is checked/enabled in the plugin list.
-5. Select any supported 3D/CAD file in Windows File Explorer and press **Spacebar** to preview!
+1. Download the latest archive (e.g., `3dmaster-seer-v1.2.5-windows-x64.zip` — always take the newest release from the page, do not install an old version) from the [Releases](https://github.com/luxp1990/3dmaster-seer/releases) page. Extracting it gives you a `3dmaster` folder (containing `3dmaster.dll` and `plugin.json`).
+2. **Upgrading**: quit Seer completely, delete the whole old `3dmaster` folder together with any legacy-named folders (such as `seerstepviewer` or `3dmaster-old`), and do not keep two copies. Do not extract the new archive over the old folder.
+3. Place the new `3dmaster` folder anywhere you like, or — for classic/portable Seer — directly into the Seer `plugins` directory.
+4. Open **Seer Settings -> Plugins**, click **Add Plugin**, and select that `3dmaster` folder.
+5. Confirm that only the new `3dmaster` entry is enabled, and that it is checked.
+6. Select any supported 3D/CAD file in Windows File Explorer and press **Spacebar** to preview!
 
 > **🤖 Note for users installing via an AI Agent (and for AI Agents)**:
-> The Microsoft Store edition of Seer stores registered plugins inside a binary `@Variant(MapInfoList ...)` field in `uwp.ini`, so **merely copying files into a plugin directory will NOT auto-enable `3dmaster`**. An AI Agent should **not** attempt to binary-patch `uwp.ini`; instead, after preparing the `3dmaster` folder, **the Agent must remind the user to complete the final step manually in the Seer UI**: open **Seer Settings → Plugins**, remove any old conflicting plugin (e.g. `seerstepviewer`), click **Add Plugin**, select the `3dmaster` folder, and ensure it is checked/enabled.
+> The Microsoft Store edition of Seer stores registered plugins inside a binary `@Variant(MapInfoList ...)` field in `uwp.ini`, so **merely copying files into a plugin directory will NOT auto-enable `3dmaster`**. An AI Agent should **not** binary-patch `uwp.ini`. On upgrade, quit Seer completely, delete the entire old folder (including legacy names such as `seerstepviewer` and `3dmaster-old`; do not keep two copies), then place the new `3dmaster` folder. Do not extract over the old folder. **The user must then finish the last step in the Seer UI**: open **Seer Settings → Plugins**, confirm that only the new plugin is enabled, and if it is not listed yet click **Add Plugin**, select the `3dmaster` folder, and ensure it is checked/enabled.
 
-*(For classic/portable Seer, you can also copy the extracted folder — renamed to `3dmaster` if needed — into `<Seer>\plugins\`, so that `3dmaster.dll` ends up directly at `<Seer>\plugins\3dmaster\3dmaster.dll`; do not scatter the archive's files into the `plugins` root.)*
+*(For classic/portable Seer, copy the extracted `3dmaster` folder as a whole into `<Seer>\plugins\`, so that `3dmaster.dll` is at `<Seer>\plugins\3dmaster\3dmaster.dll`. On upgrade, quit Seer first, delete the old folder — including legacy names such as `seerstepviewer` and `3dmaster-old` — and do not extract over the old folder.)*
 
 ### Sister Project
 
