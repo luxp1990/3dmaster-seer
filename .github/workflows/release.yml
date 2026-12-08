@@ -257,7 +257,9 @@ jobs:
             throw "GITHUB_REF_NAME is empty; refusing to publish release without a real tag."
           }
           $notes = "### 3dmaster for Windows Seer (Full Edition with OpenCASCADE 8.0.0)`n`n" +
-                   "Supported formats: STEP (.stp, .step), IGES (.igs, .iges), glTF (.gltf, .glb), 3MF, STL, OBJ, PLY, OFF, PRT.`n`n" +
+                   "Offline, lightweight, and free. Preview STEP / IGES and other common formats in Seer without opening a heavy CAD application.`n`n" +
+                   "Supported formats: STEP (.stp, .step), IGES (.igs, .iges), glTF (.gltf, .glb), 3MF, STL, OBJ, PLY, OFF.`n`n" +
+                   "Note: .prt is not a primary format. Cloud transcoding is not recommended.`n`n" +
                    "**Installation / upgrade:**`n" +
                    "1. Quit Seer completely.`n" +
                    "2. Download and extract ``$($env:ZIP_NAME)``. The archive contains a top-level ``3dmaster`` folder.`n" +

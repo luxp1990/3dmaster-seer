@@ -1,7 +1,7 @@
 # 3dmaster-seer 🚀
 
-> **面向 Windows Seer 的高性能 3D / CAD 模型空格极速预览插件（基于 OpenCASCADE 内核）**  
-> **High-performance 3D / CAD preview plugin for Windows Seer, powered by OpenCASCADE (OCCT)**
+> **面向 Windows Seer 的离线、轻量、免费 3D / CAD 预览插件：不用打开重型 CAD，空格即可预览 STEP / IGES 等通用格式（OpenCASCADE 内核）**  
+> **Offline, lightweight, and free 3D / CAD preview plugin for Windows Seer. Press Spacebar to preview STEP / IGES and other common formats without opening a heavy CAD application. Powered by OpenCASCADE (OCCT).**
 
 [🇨🇳 中文介绍](#-为什么做这个项目) | [🇺🇸 English](#-english)
 
@@ -20,17 +20,17 @@
 
 ## 💡 为什么做这个项目？
 
-我是一名**结构设计工程师**。在日常使用 **Seer** 搭配原有 3D 预览插件查看结构件和装配体时，经常遇到几个痛点：
+在资源管理器里看一眼 STEP / IGES，往往不想为此启动整套重型 CAD。我是一名**独立 Windows 桌面工具开发者**，把这件事做成了 **3dmaster-seer**：离线、轻量、免费，装进 Seer 就能空格预览。用现成 3D 预览插件时，常见痛点是：
 - 预览稍大一点的 CAD 模型就**软件卡死**或**加载极慢**；
 - 看不到内部构造（**没有截面剖切图**）；
 - 装配件不能**隐藏单个零件**；
 - 模型**丢失原始颜色**，一片白模看不清配合关系。
 
-为了解决这些实际工程痛点，我基于 **OpenCASCADE (OCCT 8.0.0)** 几何内核开发了 **3dmaster-seer**，希望能帮到遇到同样问题的工程师和开发者。
+插件基于 **OpenCASCADE (OCCT 8.0.0)** 几何内核，在本机完成解析和显示。
 
 - **即装即用**：直接按照 Seer 标准插件方式安装即可，内置完整运行库依赖。
 - **中英文支持**：界面支持 **中文 / English**，自动跟随 Seer 语言或系统语言（也可在 `3dmaster.ini` 中配置）。
-- **欢迎交流**：如果你在使用中有任何建议、Bug 反馈或功能想法，欢迎在 [Issues](https://github.com/luxp1990/3dmaster-seer/issues) 或 [Discussions](https://github.com/luxp1990/3dmaster-seer/discussions) 中一起讨论！
+- **欢迎交流**：如果你在使用中有任何建议、Bug 反馈或功能想法，欢迎在 [Issues](https://github.com/luxp1990/3dmaster-seer/issues) 里讨论。
 
 ---
 
@@ -39,17 +39,17 @@
 ![3dmaster-seer STEP 预览效果](docs/images/preview-heart-stp.png)
 
 - ⚡ **原生嵌入不卡死**：基于官方 Seer SDK 与 Qt6 C++ 原生动态库架构，几何解析与离散全程在后台子线程异步执行，宿主不假死。
-- 🛠️ **全格式工业支持**：
+- 🛠️ **通用格式，本机直接预览**：
   - **STEP / STP** (`.step`, `.stp`)：完整装配体结构树、材质固有色渲染与拓扑实体解析。
   - **IGES / IGS** (`.iges`, `.igs`)：工业曲线曲面高保真缝合与几何特征呈现。
   - **主流 3D 网格**：**glTF / GLB** (`.gltf`, `.glb`)、**3MF** (`.3mf`，支持多色与原型实例化)、**STL** (`.stl`)、**OBJ** (`.obj`)、**PLY** (`.ply`)、**OFF** (`.off`)。
-  - **西门子 UG/NX PRT** (`.prt`)：自动嗅探本机已安装的 UG/NX 版本进行静默转码与缓存；未安装 UG 或遇到不兼容高版本时，0.05 秒内安全降级提示，绝不崩溃。
-- 📐 **结构工程级交互视口**：
+  - 附注：`.prt` 不是主打格式，本插件的格式清单不把它列为与 STEP / IGES 同级的支持格式。请优先使用 STEP / IGES 等通用格式。不建议云端转码。
+- 📐 **交互视口**：
   - **动态截面剖切 (Section View)**：支持 X / Y / Z 三向平滑拖动剖切，快速查看内部装配关系。
   - **装配体零件树显隐**：支持单个零件独立勾选显隐、右键隔离显示、全显/全隐/反选。
   - **CAD 特征棱线与色彩**：支持材质固有色、顶点色、白模、法线着色切换，清晰勾勒 CAD 特征棱线。
   - **操作手感预设**：支持 **西门子 UG/NX**、**SolidWorks**、**通用模式** 一键切换，附带六向标准视图与正交/透视切换。
-- 📦 **绿色便携**：内置 VC++ 2015-2022、TBB 与 OCCT 8.0 运行时，换机即插即用。
+- 📦 **绿色便携、离线可用**：内置 VC++ 2015-2022、TBB 与 OCCT 8.0 运行时，换机即插即用，预览不需要联网，也不需要打开重型 CAD。
 
 ---
 
@@ -71,7 +71,7 @@
 ```
 
 ### 方式一：通过 Seer 设置界面导入（推荐，兼容微软商店版）
-1. 从 [Release 页面](https://github.com/luxp1990/3dmaster-seer/releases) 下载最新发行版压缩包（如 `3dmaster-seer-v1.2.5-windows-x64.zip`；请以下载页的最新版本为准，不要安装旧版本）。解压后得到一个 `3dmaster` 文件夹（其中包含 `3dmaster.dll` 和 `plugin.json`）。
+1. 从 [Release 页面](https://github.com/luxp1990/3dmaster-seer/releases) 下载最新发行版压缩包（文件名形如 `3dmaster-seer-v*-windows-x64.zip`，以最新 Release 为准）。解压后得到一个 `3dmaster` 文件夹（其中包含 `3dmaster.dll` 和 `plugin.json`）。
 2. **升级**：先完全退出 Seer，删掉整个旧的 `3dmaster` 文件夹，连同任何旧名字的文件夹（如 `seerstepviewer`、`3dmaster-old`）一并删掉，不要保留两个。不要往旧文件夹里覆盖解压。
 3. 把新版 `3dmaster` 文件夹整体放到任意位置（传统/便携版也可直接放进 Seer 的 `plugins` 目录）。
 4. 打开 Seer 设置 -> 进入 **插件** 界面，点击 **添加插件**，选择这个 `3dmaster` 文件夹。
@@ -110,11 +110,21 @@ Seer安装目录\plugins\3dmaster\
 
 > **普通用户无需自行编译！** [Releases 页面](https://github.com/luxp1990/3dmaster-seer/releases)已提供开箱即用的预编译版本（内置 `3dmaster.dll`、OCCT 8.0、TBB 及 VC++ 运行时，无需安装 Visual Studio、Qt 或 OCCT），直接按上方「📦 安装指南」下载解压即可使用。以下仅面向需要从源码二次开发或自行构建的开发者：
 
-- **环境依赖**：Windows 10 / 11 (x64)、Visual Studio 2022 (MSVC v143, C++17)、Qt 6.8.2 (MSVC 2022 64-bit)、OpenCASCADE Technology (OCCT) 8.0.0、Seer SDK。
+- **环境依赖**：Windows 10 / 11 (x64)、Visual Studio 2022 (MSVC v143, C++17)、Qt 6.8.2 (MSVC 2022 64-bit)、OpenCASCADE Technology (OCCT) 8.0.0、Seer SDK、本仓的 `core` 子模块（[3dmaster-core](https://github.com/luxp1990/3dmaster-core)）。
+- **先拉子模块**。解析与渲染在 `core/`，漏掉子模块时 CMake 找不到源码：
 ```powershell
-cd 3dmaster
-cmake -B build -G "Visual Studio 17 2022" -A x64
-cmake --build build --config Release
+git clone --recurse-submodules https://github.com/luxp1990/3dmaster-seer.git
+cd 3dmaster-seer
+git submodule update --init --recursive
+```
+- **目录约定**（相对仓库根；`occt/`、`qt6/`、`Seer-sdk/` 已在 `.gitignore` 中，需自行准备，不要提交）：
+  - `core/`：git submodule。宿主 `3dmaster/CMakeLists.txt` 通过 `add_subdirectory(../core)` 链接 `3dmaster_core`。
+  - `occt/`：OCCT 8.0.0。CMake 检查 `occt/inc`，链接 `occt/win64/vc14/lib`；打包运行时 DLL 来自 `occt/win64/vc14/bin`（与 `.github/workflows/release.yml` 一致）。没有 `occt/inc` 时只会编出关闭 OCCT 的测试配置，不能得到完整插件。
+  - `Seer-sdk/`：可选的本地检出。若存在 `Seer-sdk/CMakeLists.txt`，CMake 直接 `add_subdirectory`；否则配置阶段用 **FetchContent** 从 <https://github.com/ccseer/Seer-sdk.git> 拉取 `main`（`GIT_SHALLOW`）。
+  - Qt 6.8.2：不放进源码树。CMake 只通过 `find_package(Qt6)` 查找 `Core Gui Widgets OpenGL OpenGLWidgets`。把 MSVC 2022 64-bit kit 放进 `CMAKE_PREFIX_PATH`（官方安装目录，或 gitignore 约定的本地 `qt6/`，例如 `qt6/msvc2022_64`）。插件在 Seer 进程内加载，发行包不捆绑 Qt DLL。
+```powershell
+cmake -B build -S 3dmaster -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="C:\Qt\6.8.2\msvc2022_64"
+cmake --build build --config Release --target 3dmaster
 ```
 
 ---
@@ -131,29 +141,29 @@ cmake --build build --config Release
 
 ### Why I Built This
 
-I am a **mechanical / structural design engineer**. When using **Seer** with existing 3D preview plugins to inspect CAD parts and assemblies in daily work, I kept running into frustrating issues:
+I am an **independent Windows desktop tool developer**. Peeking at a STEP / IGES file in Explorer should not mean launching a full CAD application. **3dmaster-seer** is the offline, lightweight, free Seer plugin I built for that: press Spacebar and preview on the machine you already have. Existing 3D preview plugins kept running into the same problems:
 - **Freezing / crashing** and **slow loading** on medium-to-large CAD models;
 - **No section view** to inspect internal structures;
 - **No way to hide/isolate individual parts** in an assembly;
 - **Missing model colors** (everything rendered as plain white meshes).
 
-That motivated me to build **3dmaster-seer**, powered by the industrial-grade **OpenCASCADE (OCCT 8.0.0)** geometry kernel, hoping it helps others facing the same problems.
+Parsing and display stay local, on the **OpenCASCADE (OCCT 8.0.0)** geometry kernel.
 
 - **Standard Plugin Installation**: Install it directly using Seer's built-in plugin mechanism — all required runtime dependencies are bundled.
 - **Bilingual UI (English & Chinese)**: Automatically follows Seer's / Windows' UI language (can also be overridden via `3dmaster.ini`).
-- **Feedback Welcome**: Feel free to share suggestions, bug reports, or ideas in [Issues](https://github.com/luxp1990/3dmaster-seer/issues) or [Discussions](https://github.com/luxp1990/3dmaster-seer/discussions)!
+- **Feedback Welcome**: Suggestions, bug reports, and ideas are welcome in [Issues](https://github.com/luxp1990/3dmaster-seer/issues).
 
 ### Key Features
 
 ![3dmaster-seer STEP preview](docs/images/preview-heart-stp.png)
 
 - ⚡ **Non-Blocking Native Architecture**: Built on the official Seer SDK and Qt6 C++. Geometry parsing and B-Rep tessellation run asynchronously in a background thread so Seer never freezes.
-- 🛠️ **Wide Format Support**:
+- 🛠️ **Common formats, previewed locally**:
   - **STEP / STP** (`.step`, `.stp`): Full assembly tree, native material/face colors, and B-Rep solid parsing.
   - **IGES / IGS** (`.iges`, `.igs`): High-fidelity curve/surface sewing (`ShapeFix`) and geometry preview.
   - **3D Meshes**: **glTF / GLB** (`.gltf`, `.glb`), **3MF** (`.3mf`, with multi-color & instancing), **STL** (`.stl`), **OBJ** (`.obj`), **PLY** (`.ply`), **OFF** (`.off`).
-  - **Siemens NX / UG PRT** (`.prt`): Automatically detects local NX installations for silent conversion; degrades gracefully in < 0.05s without crashing if NX is not installed.
-- 📐 **Engineering Viewport Controls**:
+  - Note: `.prt` is not a primary format, and this plugin does not list it alongside STEP / IGES. Prefer STEP / IGES and the other common formats above. Cloud transcoding is not recommended.
+- 📐 **Interactive viewport**:
   - **Dynamic Section View**: Smooth X / Y / Z clipping planes to inspect internal structures.
   - **Assembly Tree**: Toggle individual part visibility, right-click to isolate, show all, hide all, or invert selection.
   - **CAD Edges & Shading**: Material color, vertex color, pure white, and normals modes, plus crisp CAD feature edges.
@@ -176,7 +186,7 @@ Please install or update the 3dmaster-seer 3D preview plugin for Seer on my Wind
 5. Once the new folder is in place, tell me its exact path and instruct me to finish manually in the Seer UI: open "Seer Settings -> Plugins", confirm that only the new plugin is enabled (remove `seerstepviewer` and any other old entries). If it is not listed yet, click "Add Plugin", select that `3dmaster` folder, ensure it is checked/enabled, and then guide me to test by pressing Spacebar on a `.stp` / `.step` file.
 ```
 
-1. Download the latest archive (e.g., `3dmaster-seer-v1.2.5-windows-x64.zip` — always take the newest release from the page, do not install an old version) from the [Releases](https://github.com/luxp1990/3dmaster-seer/releases) page. Extracting it gives you a `3dmaster` folder (containing `3dmaster.dll` and `plugin.json`).
+1. Download the latest archive (`3dmaster-seer-v*-windows-x64.zip` — use whichever file the latest Release actually publishes) from the [Releases](https://github.com/luxp1990/3dmaster-seer/releases) page. Extracting it gives you a `3dmaster` folder (containing `3dmaster.dll` and `plugin.json`).
 2. **Upgrading**: quit Seer completely, delete the whole old `3dmaster` folder together with any legacy-named folders (such as `seerstepviewer` or `3dmaster-old`), and do not keep two copies. Do not extract the new archive over the old folder.
 3. Place the new `3dmaster` folder anywhere you like, or — for classic/portable Seer — directly into the Seer `plugins` directory.
 4. Open **Seer Settings -> Plugins**, click **Add Plugin**, and select that `3dmaster` folder.
@@ -187,6 +197,27 @@ Please install or update the 3dmaster-seer 3D preview plugin for Seer on my Wind
 > The Microsoft Store edition of Seer stores registered plugins inside a binary `@Variant(MapInfoList ...)` field in `uwp.ini`, so **merely copying files into a plugin directory will NOT auto-enable `3dmaster`**. An AI Agent should **not** binary-patch `uwp.ini`. On upgrade, quit Seer completely, delete the entire old folder (including legacy names such as `seerstepviewer` and `3dmaster-old`; do not keep two copies), then place the new `3dmaster` folder. Do not extract over the old folder. **The user must then finish the last step in the Seer UI**: open **Seer Settings → Plugins**, confirm that only the new plugin is enabled, and if it is not listed yet click **Add Plugin**, select the `3dmaster` folder, and ensure it is checked/enabled.
 
 *(For classic/portable Seer, copy the extracted `3dmaster` folder as a whole into `<Seer>\plugins\`, so that `3dmaster.dll` is at `<Seer>\plugins\3dmaster\3dmaster.dll`. On upgrade, quit Seer first, delete the old folder — including legacy names such as `seerstepviewer` and `3dmaster-old` — and do not extract over the old folder.)*
+
+### Build from source
+
+Ordinary users should use the prebuilt Release. This section is for people building the Seer host shell.
+
+- **Toolchain**: Windows 10 / 11 (x64), Visual Studio 2022 (MSVC v143, C++17), Qt 6.8.2 (MSVC 2022 64-bit), OpenCASCADE Technology (OCCT) 8.0.0, the Seer SDK, and this repo's `core` submodule ([3dmaster-core](https://github.com/luxp1990/3dmaster-core)).
+- **Initialize the submodule** before configuring. Parsers and the renderer live in `core/`:
+```powershell
+git clone --recurse-submodules https://github.com/luxp1990/3dmaster-seer.git
+cd 3dmaster-seer
+git submodule update --init --recursive
+```
+- **Directory layout** (repo root). `occt/`, `qt6/`, and `Seer-sdk/` are gitignored and must be supplied locally:
+  - `core/`: git submodule. `3dmaster/CMakeLists.txt` pulls it in with `add_subdirectory(../core)` and links `3dmaster_core`.
+  - `occt/`: OCCT 8.0.0. CMake looks for `occt/inc` and links `occt/win64/vc14/lib`. Packaged runtime DLLs come from `occt/win64/vc14/bin` (same paths as `.github/workflows/release.yml`). Without `occt/inc`, CMake only builds the OCCT-disabled test configuration.
+  - `Seer-sdk/`: optional local checkout. If `Seer-sdk/CMakeLists.txt` exists, CMake uses `add_subdirectory`. Otherwise configure-time **FetchContent** clones <https://github.com/ccseer/Seer-sdk.git> at `main` (`GIT_SHALLOW`).
+  - Qt 6.8.2 is not vendored. CMake resolves it with `find_package(Qt6)` (`Core`, `Gui`, `Widgets`, `OpenGL`, `OpenGLWidgets`). Put the MSVC 2022 64-bit kit on `CMAKE_PREFIX_PATH` — either a normal Qt install or the gitignored `qt6/` tree (for example `qt6/msvc2022_64`). The plugin loads inside Seer, so the Release zip does not bundle Qt DLLs.
+```powershell
+cmake -B build -S 3dmaster -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="C:\Qt\6.8.2\msvc2022_64"
+cmake --build build --config Release --target 3dmaster
+```
 
 ### Sister Project
 
