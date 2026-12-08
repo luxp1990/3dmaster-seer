@@ -8,9 +8,6 @@
   "entry": "3dmaster.dll",
   "args": [],
   "formats": [
-    "stl",
-    "obj",
-    "ply",
     "step",
     "stp",
     "iges",
@@ -18,11 +15,13 @@
     "gltf",
     "glb",
     "3mf",
-    "off",
-    "prt"
+    "stl",
+    "obj",
+    "ply",
+    "off"
   ],
   "appMinVersion": "4.2.9",
   "author": "3dmaster",
-  "description": "3dmaster 高性能 3D 模型预览插件 (支持真多线程异步加载与材质色彩渲染)",
-  "releaseDate": "2026-09-08"
+  "description": "离线、轻量、免费的 Seer 3D/CAD 预览：不用打开重型 CAD，即可预览 STEP/IGES 等通用格式。附注：.prt 不是主格式，不建议云端转码。",
+  "releaseDate": "2026-12-02"
 }
