@@ -15,6 +15,7 @@ find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets OpenGL OpenGLWidgets)
 # 官方 Seer-sdk 接口定义 (契约层)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../Seer-sdk/CMakeLists.txt")
     add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../Seer-sdk" "${CMAKE_CURRENT_BINARY_DIR}/Seer-sdk")
+    set(SEER_SDK_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/../Seer-sdk/seer/viewerbase.h")
 else()
     include(FetchContent)
     FetchContent_Declare(SeerSdk
@@ -23,6 +24,7 @@ else()
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(SeerSdk)
+    set(SEER_SDK_HEADER "${seersdk_SOURCE_DIR}/seer/viewerbase.h")
 endif()
 
 include_directories(include)
@@ -34,7 +36,7 @@ set(SOURCES
 
 set(HEADERS
     include/master_viewer.h
-    "${SeerSdk_SOURCE_DIR}/seer/viewerbase.h"
+    "${SEER_SDK_HEADER}"
 )
 
 # 共享核心 (3dmaster-core, git submodule at repo-root core/): 解析器/模型数据/GL 渲染/侧边栏/i18n 的唯一真相源
@@ -111,7 +113,7 @@ add_custom_command(TARGET 3dmaster POST_BUILD
 )
 
 # 仿真测试宿主程序 (完全遵循 Seer 官方契约测试)
-add_executable(test_host test/test_host.cpp "${SeerSdk_SOURCE_DIR}/seer/viewerbase.h")
+add_executable(test_host test/test_host.cpp "${SEER_SDK_HEADER}")
 target_link_libraries(test_host PRIVATE
     3dmaster
     SeerSdk::SeerSdk
@@ -203,10 +205,8 @@ endif()
 
 add_executable(test_3mf test/test_3mf.cpp)
 target_link_libraries(test_3mf PRIVATE
-    Qt6::Core Qt6::Gui
-    Qt6::Core Qt6::GuiPrivate
-    Qt6::GuiPrivate
-    Qt6::Gui
+    Qt6::Core Qt6::CorePrivate
+    Qt6::Gui Qt6::GuiPrivate
 )
 
 
@@ -229,4 +229,17 @@ else()
     target_include_directories(test_robustness PRIVATE include "${CMAKE_CURRENT_SOURCE_DIR}/../core/include")
     target_compile_definitions(test_robustness PRIVATE DISABLE_OCCT_FOR_TESTING)
     target_link_libraries(test_robustness PRIVATE Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::CorePrivate)
+endif()
+
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(test_viewer_lifecycle test/test_viewer_lifecycle.cpp "${SEER_SDK_HEADER}")
+    target_link_libraries(test_viewer_lifecycle PRIVATE SeerSdk::SeerSdk Qt6::OpenGLWidgets)
+    add_dependencies(test_viewer_lifecycle 3dmaster)
+    add_test(NAME seer_viewer_lifecycle
+        COMMAND test_viewer_lifecycle "$<TARGET_FILE:3dmaster>"
+            "${CMAKE_CURRENT_SOURCE_DIR}/test_models/cube_ascii.stl")
+    set_tests_properties(seer_viewer_lifecycle PROPERTIES TIMEOUT 20
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()

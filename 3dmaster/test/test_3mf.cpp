@@ -1,4 +1,9 @@
+#include <QtGlobal>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
+#include <QtCore/private/qzipreader_p.h>
+#else
 #include <QtGui/private/qzipreader_p.h>
+#endif
 #include <QXmlStreamReader>
 #include <QFile>
 #include <QVector3D>

@@ -53,7 +53,7 @@ MasterViewer::MasterViewer(QWidget* parent) : ViewerBase(parent) {
 
 MasterViewer::~MasterViewer() {
     traceLog("~MasterViewer destroyed");
-    onCancelRequested();
+    cancelPendingLoad();
 }
 
 QSize MasterViewer::getContentSize() const {
@@ -170,7 +170,7 @@ void MasterViewer::startAsyncLoad(const QString& filePath) {
         return;
     }
 
-    onCancelRequested(); // 中止旧任务并断开旧信号
+    cancelPendingLoad(); // 中止旧任务并断开旧信号
 
     m_currentLoadingPath = filePath;
     const uint64_t currentReqId = ++m_loadRequestId;
@@ -220,6 +220,7 @@ void MasterViewer::onModelLoaded(ModelDataPtr model) {
     traceLog("onModelLoaded CALLED! Emitting sigCommand(VCT_StateChange, VCV_Loaded)...");
     m_model = model;
     m_loadedPath = m_currentLoadingPath;
+    m_currentLoadingPath.clear();
 
     if (m_widget) {
         m_widget->setModel(model);
@@ -254,6 +255,17 @@ void MasterViewer::onModelLoadFailed(const QString& err) {
 }
 
 void MasterViewer::onCancelRequested() {
+    // Esc after a completed preview is not a failed load.
+    if (m_currentLoadingPath.isEmpty()) return;
+
+    cancelPendingLoad();
+    // Cancellation invalidates the worker's completion/failure signals, so
+    // the viewer must notify Seer itself that Loading has ended.
+    onModelLoadFailed(master_i18n::tr("加载已取消", "Loading cancelled"));
+}
+
+void MasterViewer::cancelPendingLoad() {
+    m_currentLoadingPath.clear();
     ++m_loadRequestId; // 使旧请求的回调栅栏全部失效，杜绝任何迟到回调
     if (m_worker) {
         m_worker->disconnect(this); // 立即切断旧 worker 与本窗口的所有信号连接
