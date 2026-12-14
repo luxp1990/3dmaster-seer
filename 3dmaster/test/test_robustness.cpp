@@ -1,53 +1,14 @@
 #include <QCoreApplication>
 #include <QTimer>
 #include <QFile>
-#include <QDir>
+#include <QTemporaryDir>
 #include <iostream>
-#ifndef DISABLE_OCCT_FOR_TESTING
 #include "model_loader_worker.h"
-#else
-#include <memory>
-#include <QString>
-#include <vector>
-
-struct MeshData {
-    std::vector<float> vertices;
-    std::vector<float> normals;
-    std::vector<uint32_t> indices;
-};
-struct ModelData {
-    std::vector<MeshData> meshes;
-};
-using ModelDataPtr = std::shared_ptr<ModelData>;
-
-class ModelLoaderWorker : public QObject {
-    Q_OBJECT
-public:
-    explicit ModelLoaderWorker(const QString& filePath, QObject* parent = nullptr) : QObject(parent) {}
-    virtual ~ModelLoaderWorker() {}
-
-    void requestCancel() {}
-    void startLoading() {
-        QTimer::singleShot(0, this, [this]() {
-            emit sigFailed("Test stub error");
-        });
-    }
-
-signals:
-    void sigFinished(ModelDataPtr model);
-    void sigFailed(const QString& errorMsg);
-};
-#endif
-
-
-
 
 void writeTestFile(const QString& path, const QByteArray& content) {
     QFile file(path);
-    if (file.open(QIODevice::WriteOnly)) {
-        file.write(content);
-        file.close();
-    }
+    if (!file.open(QIODevice::WriteOnly) || file.write(content) != content.size() || !file.flush())
+        qFatal("Could not create test fixture");
 }
 
 class TestWorker : public QObject {
@@ -73,9 +34,9 @@ public slots:
         QTimer::singleShot(0, loader, &ModelLoaderWorker::startLoading);
     }
 
-    void onFinished(ModelDataPtr model) {
-        std::cout << "  -> Finished (Loaded " << (model ? model->meshes.size() : 0) << " meshes)" << std::endl;
-        cleanupAndNext();
+    void onFinished(ModelDataPtr) {
+        std::cerr << "Unexpected success for invalid mesh" << std::endl;
+        QCoreApplication::exit(1);
     }
 
     void onFailed(const QString& err) {
@@ -101,8 +62,9 @@ private:
 int main(int argc, char *argv[]) {
     QCoreApplication app(argc, argv);
 
-    QString tempDir = QDir::tempPath() + "/3dmaster_robustness_tests";
-    QDir().mkpath(tempDir);
+    QTemporaryDir dir;
+    if (!dir.isValid()) return 2;
+    const QString tempDir = dir.path();
 
     QStringList files;
 

@@ -3,6 +3,7 @@
     "version": "2.0",
     "generator": "3dmaster_test"
   },
+  "scene": 0,
   "scenes": [
     {
       "nodes": [

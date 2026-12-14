@@ -20,7 +20,9 @@
 #include <Bnd_Box.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepLib.hxx>
-#include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
+#include <NCollection_IndexedDataMap.hxx>
+#include <NCollection_List.hxx>
+#include <TopTools_ShapeMapHasher.hxx>
 #include <TopExp.hxx>
 #include <Geom2d_Curve.hxx>
 #include <BRepAdaptor_Surface.hxx>
@@ -33,7 +35,8 @@
 #include <XCAFDoc_ColorTool.hxx>
 #include <TDocStd_Document.hxx>
 #include <Quantity_Color.hxx>
-#include <TDF_LabelSequence.hxx>
+#include <TDF_Label.hxx>
+#include <NCollection_Sequence.hxx>
 
 int wmain(int argc, wchar_t* argv[]) {
     std::filesystem::path p(L"../test_models/sample.stp");
@@ -82,7 +85,7 @@ int wmain(int argc, wchar_t* argv[]) {
         return 1;
     }
 
-    TDF_LabelSequence freeShapes;
+    NCollection_Sequence<TDF_Label> freeShapes;
     shapeTool->GetFreeShapes(freeShapes);
     std::cout << "freeShapes.Length(): " << freeShapes.Length() << std::endl;
     int solidCount = 0;
@@ -176,11 +179,11 @@ int wmain(int argc, wchar_t* argv[]) {
     }
 
     std::cout << "Testing Edges dihedral check..." << std::endl;
-    TopTools_IndexedDataMapOfShapeListOfShape edgeToFaces;
+    NCollection_IndexedDataMap<TopoDS_Shape, NCollection_List<TopoDS_Shape>, TopTools_ShapeMapHasher> edgeToFaces;
     TopExp::MapShapesAndAncestors(shape, TopAbs_EDGE, TopAbs_FACE, edgeToFaces);
     for (int eIdx = 1; eIdx <= edgeToFaces.Extent(); ++eIdx) {
         const TopoDS_Edge& edge = TopoDS::Edge(edgeToFaces.FindKey(eIdx));
-        const TopTools_ListOfShape& faceList = edgeToFaces.FindFromIndex(eIdx);
+        const NCollection_List<TopoDS_Shape>& faceList = edgeToFaces.FindFromIndex(eIdx);
         if (faceList.Extent() == 2) {
             TopoDS_Face f1 = TopoDS::Face(faceList.First());
             TopoDS_Face f2 = TopoDS::Face(faceList.Last());
