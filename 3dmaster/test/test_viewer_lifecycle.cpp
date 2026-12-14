@@ -70,7 +70,17 @@ bool checkViewer(ViewerPluginInterface& plugin, const QString& fixture, bool can
     }
     escape();
     processFor(150);
-    if (states == QList<int>{VCV_Loaded}) return true;
+    if (states == QList<int>{VCV_Loaded}) {
+        states.clear();
+        data.path = fixture + QStringLiteral(".missing.stl");
+        viewer->load(nullptr, &opts);
+        data.path = fixture;
+        viewer->load(nullptr, &opts);
+        processFor(300);
+        if (states == QList<int>{VCV_Loaded}) return true;
+        qCritical() << "A stale B result replaced cached A:" << states;
+        return false;
+    }
     qCritical() << "A valid preview must load and stay loaded after Esc:" << states;
     return false;
 }

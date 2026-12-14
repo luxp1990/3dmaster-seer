@@ -156,6 +156,8 @@ void MasterViewer::startAsyncLoad(const QString& filePath) {
 
     // 如果该模型文件已经成功载入并处于当前激活展示状态，坚决不重新加载
     if (m_model && m_loadedPath == filePath) {
+        // Returning to A while B loads must invalidate even queued B callbacks.
+        if (!m_currentLoadingPath.isEmpty()) cancelPendingLoad();
         traceLog("startAsyncLoad: File ALREADY LOADED and active, ignoring redundant load request");
         if (m_widget) {
             m_widget->setLoading(false);
