@@ -36,6 +36,9 @@ jobs:
             echo "test_robustness not built (requires OCCT 8.0.0), skipping."
           fi
 
+      - name: Verify Seer plugin load and cancel lifecycle
+        run: ctest --test-dir 3dmaster/build --output-on-failure -R "^seer_viewer_lifecycle$"
+
       - name: Run UI Smoke Test
         run: |
           cd 3dmaster
