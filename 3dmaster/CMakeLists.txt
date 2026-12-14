@@ -48,21 +48,7 @@ endif()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../core" "${CMAKE_CURRENT_BINARY_DIR}/3dmaster_core")
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc")
-add_library(3dmaster SHARED ${SOURCES} ${HEADERS})
-
-target_include_directories(3dmaster PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc")
-target_link_directories(3dmaster PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../occt/win64/vc14/lib")
-
-target_link_libraries(3dmaster PRIVATE
-    SeerSdk::SeerSdk
-    3dmaster_core
-    Qt6::Core Qt6::Gui
-    Qt6::Core Qt6::GuiPrivate
-    Qt6::GuiPrivate
-    Qt6::Gui
-    Qt6::Widgets
-    Qt6::OpenGL
-    Qt6::OpenGLWidgets
+set(OCCT_LIBRARIES
     TKDESTEP
     TKDEIGES
     TKDEGLTF
@@ -83,6 +69,23 @@ target_link_libraries(3dmaster PRIVATE
     TKGeomBase
     TKGeomAlgo
     TKShHealing
+)
+add_library(3dmaster SHARED ${SOURCES} ${HEADERS})
+
+target_include_directories(3dmaster PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc")
+target_link_directories(3dmaster PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../occt/win64/vc14/lib")
+
+target_link_libraries(3dmaster PRIVATE
+    SeerSdk::SeerSdk
+    3dmaster_core
+    Qt6::Core Qt6::Gui
+    Qt6::Core Qt6::GuiPrivate
+    Qt6::GuiPrivate
+    Qt6::Gui
+    Qt6::Widgets
+    Qt6::OpenGL
+    Qt6::OpenGLWidgets
+    ${OCCT_LIBRARIES}
 )
 
 if(MSVC)
@@ -125,6 +128,9 @@ target_link_libraries(test_host PRIVATE
 
 # 验证 OCCT STEP 离散化解析独立执行程序
 add_executable(test_occt_step test/test_occt_step.cpp)
+if(MSVC)
+    target_compile_options(test_occt_step PRIVATE /utf-8)
+endif()
 target_include_directories(test_occt_step PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc")
 target_link_directories(test_occt_step PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../occt/win64/vc14/lib")
 target_link_libraries(test_occt_step PRIVATE
@@ -220,20 +226,19 @@ target_link_libraries(test_ui_smoke PRIVATE
     Qt6::OpenGLWidgets
 )
 
+add_executable(test_robustness test/test_robustness.cpp)
+target_link_libraries(test_robustness PRIVATE 3dmaster_core)
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc")
-    add_executable(test_robustness test/test_robustness.cpp)
-    target_include_directories(test_robustness PRIVATE include "${CMAKE_CURRENT_SOURCE_DIR}/../core/include")
-    target_link_libraries(test_robustness PRIVATE 3dmaster Qt6::Core Qt6::Gui)
-else()
-    add_executable(test_robustness test/test_robustness.cpp)
-    target_include_directories(test_robustness PRIVATE include "${CMAKE_CURRENT_SOURCE_DIR}/../core/include")
-    target_compile_definitions(test_robustness PRIVATE DISABLE_OCCT_FOR_TESTING)
-    target_link_libraries(test_robustness PRIVATE Qt6::Core Qt6::Gui Qt6::GuiPrivate Qt6::CorePrivate)
+    target_include_directories(test_robustness PRIVATE "${OCCT_INCLUDE_DIR}")
+    target_link_directories(test_robustness PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../occt/win64/vc14/lib")
+    target_link_libraries(test_robustness PRIVATE ${OCCT_LIBRARIES})
 endif()
 
 
 include(CTest)
 if(BUILD_TESTING)
+    add_test(NAME seer_mesh_validation COMMAND test_robustness)
+    set_tests_properties(seer_mesh_validation PROPERTIES TIMEOUT 30)
     add_executable(test_viewer_lifecycle test/test_viewer_lifecycle.cpp "${SEER_SDK_HEADER}")
     target_link_libraries(test_viewer_lifecycle PRIVATE SeerSdk::SeerSdk Qt6::OpenGLWidgets)
     add_dependencies(test_viewer_lifecycle 3dmaster)

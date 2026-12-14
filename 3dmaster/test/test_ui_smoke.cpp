@@ -5,8 +5,12 @@
 #include <QOpenGLContext>
 
 int main(int argc, char* argv[]) {
-    // Basic test that links qt stuff directly
+    // Windows needs the native WGL backend even for an offscreen surface.
+#ifdef Q_OS_WIN
+    qputenv("QT_QPA_PLATFORM", "windows");
+#else
     qputenv("QT_QPA_PLATFORM", "offscreen");
+#endif
 
     QApplication app(argc, argv);
 
@@ -14,8 +18,9 @@ int main(int argc, char* argv[]) {
     surface.create();
 
     QOpenGLContext context;
-    if (context.create()) {
-        qDebug() << "[UI Smoke Test] OpenGL context created successfully in offscreen platform.";
+    if (surface.isValid() && context.create() && context.makeCurrent(&surface)) {
+        qDebug() << "[UI Smoke Test] OpenGL context bound on" << app.platformName();
+        context.doneCurrent();
     } else {
         qCritical() << "[UI Smoke Test] Failed to create OpenGL context.";
         return 1;

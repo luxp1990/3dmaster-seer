@@ -6,12 +6,17 @@
 #include <BRep_Tool.hxx>
 #include <Poly_Triangulation.hxx>
 #include <iostream>
+#include <filesystem>
 
+#ifdef _WIN32
+int wmain(int argc, wchar_t* argv[]) {
+#else
 int main(int argc, char* argv[]) {
-    const char* path = "../test_models/box.glb";
-    if (argc > 1) {
-        path = argv[1];
-    }
+#endif
+    const std::filesystem::path input = argc > 1 ? std::filesystem::path(argv[1])
+                                                 : std::filesystem::path("../test_models/box.glb");
+    const auto utf8 = input.u8string();
+    const char* path = utf8.c_str();
     std::cout << "Testing DEGLTF_Provider with: " << path << std::endl;
     occ::handle<DEGLTF_ConfigurationNode> aNode = new DEGLTF_ConfigurationNode();
     DEGLTF_Provider provider(aNode);
