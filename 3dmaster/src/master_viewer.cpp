@@ -53,7 +53,10 @@ MasterViewer::MasterViewer(QWidget* parent) : ViewerBase(parent) {
 
 MasterViewer::~MasterViewer() {
     traceLog("~MasterViewer destroyed");
-    cancelPendingLoad();
+    // Destruction is the one path that still waits (bounded, 5 s): the
+    // host may unload this DLL right after, so give the parser its full
+    // grace period to unwind before detaching.
+    cancelPendingLoad(true);
 }
 
 QSize MasterViewer::getContentSize() const {
@@ -266,7 +269,7 @@ void MasterViewer::onCancelRequested() {
     onModelLoadFailed(master_i18n::tr("加载已取消", "Loading cancelled"));
 }
 
-void MasterViewer::cancelPendingLoad() {
+void MasterViewer::cancelPendingLoad(bool waitForUnload) {
     m_currentLoadingPath.clear();
     ++m_loadRequestId; // 使旧请求的回调栅栏全部失效，杜绝任何迟到回调
     if (m_worker) {
@@ -277,9 +280,14 @@ void MasterViewer::cancelPendingLoad() {
         th->requestInterruption();
         if (th->isRunning()) {
             th->quit();
-            // 宿主卸载 DLL 或快速切换文件时优雅等待至多 5000ms（取消标记已置位，解析循环与 OCCT 指示器都会响应），杜绝 OCCT 单例后台线程与 Guest DLL 卸载竞态
-            if (!th->wait(5000)) {
-                // 超时后切断 QPointer 指针引用，避免野指针，剩余生命周期由 finished -> deleteLater 自回收
+            // GUI 线程只等一小段宽限期：响应取消的解析器通常在这段时间内
+            // 退出，避免新旧两个解析器并发碰 OCCT；不响应取消的解析器则
+            // 脱离（结果已被 requestId 栅栏丢弃，线程 finished 后自回收），
+            // 不再让快速切换/切回缓存预览把 GUI 最多冻结 5 秒。只有析构
+            // 路径（宿主可能随即卸载 DLL）才等满 5000ms，冻结有界。
+            const int graceMs = waitForUnload ? 5000 : 250;
+            if (!th->wait(graceMs)) {
+                traceLog(QString("cancelPendingLoad: parser did not stop within %1 ms, detaching thread").arg(graceMs));
                 m_worker.clear();
                 m_workerThread.clear();
             }

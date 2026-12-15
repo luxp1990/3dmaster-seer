@@ -31,7 +31,7 @@ private slots:
 
 private:
     void startAsyncLoad(const QString& filePath);
-    void cancelPendingLoad();
+    void cancelPendingLoad(bool waitForUnload = false);
 
 private:
     MasterWidget* m_widget = nullptr;

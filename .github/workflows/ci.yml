@@ -22,7 +22,7 @@ jobs:
       - name: Configure and Build
         run: |
           cd 3dmaster
-          cmake -B build -S .
+          cmake -B build -S . -D3DMASTER_CORE_BUILD_TESTS=ON
           cmake --build build -j$(nproc)
 
       - name: Run C++ Tests
@@ -35,6 +35,12 @@ jobs:
           else
             echo "test_robustness not built (requires OCCT 8.0.0), skipping."
           fi
+
+      - name: Run core obj_loader_test
+        run: |
+          test -x 3dmaster/build/3dmaster_core/3dmaster_obj_loader_test
+          QT_QPA_PLATFORM=offscreen ./3dmaster/build/3dmaster_core/3dmaster_obj_loader_test
+          echo "obj_loader_test passed"
 
       - name: Verify Seer plugin load and cancel lifecycle
         run: ctest --test-dir 3dmaster/build --output-on-failure -R "^seer_viewer_lifecycle$"
