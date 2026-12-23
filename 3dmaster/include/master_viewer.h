@@ -5,7 +5,9 @@
 #include "master_sidebar.h"
 #include "model_loader_worker.h"
 #include <QThread>
-#include <QPointer>
+#include <memory>
+class QThreadPool;
+struct ViewerLoad;
 
 /**
  * @brief 3dmaster 顶级插件视窗管理类 (继承自 Seer 官方 SDK ViewerBase)
@@ -13,7 +15,7 @@
 class MasterViewer : public ViewerBase {
     Q_OBJECT
 public:
-    explicit MasterViewer(QWidget* parent = nullptr);
+    explicit MasterViewer(QThreadPool& pool, QWidget* parent = nullptr);
     ~MasterViewer() override;
 
     QString name() const override { return "3dmaster"; }
@@ -31,15 +33,15 @@ private slots:
 
 private:
     void startAsyncLoad(const QString& filePath);
-    void cancelPendingLoad(bool waitForUnload = false);
+    void cancelPendingLoad();
 
 private:
     MasterWidget* m_widget = nullptr;
     MasterSidebar* m_sidebar = nullptr;
 
     // 多线程模型加载与去重状态
-    QPointer<QThread> m_workerThread;
-    QPointer<ModelLoaderWorker> m_worker;
+    QThreadPool& m_pool;
+    std::shared_ptr<ViewerLoad> m_load;
     QString m_currentLoadingPath;
     QString m_loadedPath;
     ModelDataPtr m_model;

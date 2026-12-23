@@ -238,13 +238,19 @@ jobs:
           Compress-Archive -Path $distDir -DestinationPath $zipName -CompressionLevel Optimal
           $sizeMb = [math]::Round((Get-Item $zipName).Length / 1MB, 2)
           Write-Host "Packaged successfully: $zipName ($sizeMb MB)"
+          $canonicalName = "3dmaster-seer-$tagLabel-canonical-windows-x64.zip"
+          python tools/pack_canonical.py $distDir $canonicalName
+          if ($LASTEXITCODE -ne 0) { throw "Canonical package check failed" }
+          echo "CANONICAL_ZIP=$canonicalName" >> $env:GITHUB_ENV
           echo "ZIP_NAME=$zipName" >> $env:GITHUB_ENV
 
       - name: Upload Build Artifact
         uses: actions/upload-artifact@v4
         with:
           name: 3dmaster-seer-windows-x64
-          path: ${{ env.ZIP_NAME }}
+          path: |
+            ${{ env.ZIP_NAME }}
+            ${{ env.CANONICAL_ZIP }}
 
       - name: Publish GitHub Release
         if: github.event_name == 'push' && github.ref_type == 'tag'
@@ -266,4 +272,5 @@ jobs:
                    "3. Delete the old plugin folder entirely (``3dmaster``, and any legacy names such as ``seerstepviewer`` or ``3dmaster-old``). Do not keep two copies, and do not extract over the old folder.`n" +
                    "4. Place the new ``3dmaster`` folder into the Seer ``plugins`` directory, or add that folder from Seer Settings -> Plugins, and enable only the new plugin."
 
-          gh release create $tag $env:ZIP_NAME --title "3dmaster-seer $tag (Full OCCT Edition)" --notes "$notes"
+          $notes += "`nFor Seer 4.5.10+ unified/IPC installation, use $($env:CANONICAL_ZIP) directly, not the manual-install ZIP."
+          gh release create $tag $env:ZIP_NAME $env:CANONICAL_ZIP --title "3dmaster-seer $tag (Full OCCT Edition)" --notes "$notes"

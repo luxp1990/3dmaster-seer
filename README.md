@@ -226,3 +226,10 @@ cmake --build build --config Release --target 3dmaster
 ### License
 
 Open-sourced under the [MIT License](LICENSE).
+
+### Installation formats and preferences
+
+* Seer 4.5.10+ unified installer / `seer.plugins.install`: use the **canonical-windows-x64.zip** asset, with a flat root and Canonical v1 manifest. Do not unpack/repack it or install both assets.
+* Older/manual installs: use the original **windows-x64.zip** containing the `3dmaster/` folder. Both ZIPs contain the same DLL and runtime dependencies. No changes are made to already published archives.
+* Navigation settings live in `<GenericConfigLocation>/3dmaster/seer/3dmaster.ini`. On first use, the old plugin-side INI (or legacy per-host fallback) is imported; the plugin never writes to the installed folder. If upgrading an older release with a custom INI, **save a copy before deleting the old plugin** and place it beside the newly installed DLL before its first preview. A failed save applies only to the current preview and shows a warning.
+* A viewer switch cancels the old request without waiting on the GUI thread. Parser concurrency is capped at two per plugin instance. At a real plugin unload, the factory drains its private thread pool before the DLL can be unmapped: a non-cooperative parser may delay **unload**, not ordinary file switching.
