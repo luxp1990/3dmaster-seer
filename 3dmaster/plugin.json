@@ -1,6 +1,6 @@
 {
   "name": "3dmaster",
-  "version": "1.2.8",
+  "version": "1.2.9",
   "type": "dll",
   "roles": [
     "viewer"
@@ -23,5 +23,5 @@
   "appMinVersion": "4.2.9",
   "author": "3dmaster",
   "description": "离线、轻量、免费的 Seer 3D/CAD 预览：不用打开重型 CAD，即可预览 STEP/IGES 等通用格式。附注：.prt 不是主格式，不建议云端转码。",
-  "releaseDate": "2026-12-15"
+  "releaseDate": "2026-12-24"
 }
