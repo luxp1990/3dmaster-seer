@@ -1,5 +1,9 @@
 #include "master_viewer.h"
 #include "i18n.h"
+#include "viewer_settings.h"
+#include <QThreadPool>
+#include <QMutexLocker>
+#include <QScopeGuard>
 #include <QHBoxLayout>
 #include <QDebug>
 #include <QFile>
@@ -13,28 +17,13 @@
 #include <windows.h>
 #endif
 
-static QString getSettingsFilePath() {
-#ifdef _WIN32
-    HMODULE hMod = nullptr;
-    if (::GetModuleHandleExW(
-            GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-            reinterpret_cast<LPCWSTR>(&getSettingsFilePath),
-            &hMod) && hMod != nullptr) {
-        wchar_t buf[1024] = {};
-        DWORD len = ::GetModuleFileNameW(hMod, buf, 1024);
-        if (len > 0 && len < 1024) {
-            QString dllDir = QFileInfo(QString::fromWCharArray(buf, static_cast<int>(len))).absolutePath();
-            QString dllIni = QDir(dllDir).filePath("3dmaster.ini");
-            if (QFileInfo::exists(dllIni)) {
-                return dllIni;
-            }
-        }
-    }
-#endif
-    QString appDataDir = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
-    QDir().mkpath(appDataDir);
-    return QDir(appDataDir).filePath("3dmaster.ini");
-}
+// All receiver/worker handoffs are serialized. The pool owns each submitted job
+// until run() returns; the short-lived viewer owns only a cancellation handle.
+struct ViewerLoad {
+    QMutex lock;
+    MasterViewer *receiver = nullptr;    // valid until cleared by GUI thread
+    ModelLoaderWorker *worker = nullptr; // stack object, valid while lock is held
+};
 
 static void traceLog(const QString& msg) {
     qDebug() << "[3dmaster Viewer]" << msg;
@@ -46,30 +35,37 @@ static void traceLog(const QString& msg) {
     }
 }
 
-MasterViewer::MasterViewer(QWidget* parent) : ViewerBase(parent) {
+MasterViewer::MasterViewer(QThreadPool& pool, QWidget* parent) : ViewerBase(parent), m_pool(pool) {
     qRegisterMetaType<ModelDataPtr>("ModelDataPtr");
     traceLog("MasterViewer created");
 }
 
 MasterViewer::~MasterViewer() {
     traceLog("~MasterViewer destroyed");
-    // Destruction is the one path that still waits (bounded, 5 s): the
-    // host may unload this DLL right after, so give the parser its full
-    // grace period to unwind before detaching.
-    cancelPendingLoad(true);
+    cancelPendingLoad();
 }
 
 QSize MasterViewer::getContentSize() const {
-    if (options()) {
-        return options()->dpr() * QSize(1000, 680);
-    }
-    return QSize(1000, 680);
+    const QSize preferred(1000, 680);
+    const auto* opts = options();
+    if (!opts) return preferred;
+    const QSize target = opts->property(ViewOptionsKeys::kKeySizeTarget).toSize();
+    if (!target.isEmpty()) return target; // already in device pixels
+    const auto scale = opts->dpr();
+    QSize size = preferred * (qIsFinite(scale) && scale > 0 ? scale : 1.);
+    const auto minimum = opts->property(ViewOptionsKeys::kKeySizeMin).toSize();
+    const auto maximum = opts->property(ViewOptionsKeys::kKeySizeMax).toSize();
+    if (!minimum.isEmpty()) size = size.expandedTo(minimum);
+    if (!maximum.isEmpty()) size = size.boundedTo(maximum);
+    return size;
 }
 
 void MasterViewer::loadImpl(QBoxLayout* lay_content, QHBoxLayout* lay_ctrlbar) {
     Q_UNUSED(lay_ctrlbar);
     traceLog("loadImpl called");
-    master_i18n::initLanguage(getSettingsFilePath(), QString(), true);
+    const auto settings = viewer_settings::resolve();
+    if (!settings.error.isEmpty()) traceLog(settings.error);
+    master_i18n::initLanguage({}, settings.language, true);
 
     if (m_widget && m_sidebar) {
         traceLog("loadImpl: UI layout already initialized, skipping duplicate layout rebuild");
@@ -112,19 +108,19 @@ void MasterViewer::loadImpl(QBoxLayout* lay_content, QHBoxLayout* lay_ctrlbar) {
         connect(m_sidebar, &MasterSidebar::sigAllPartsVisibleChanged, m_widget, &MasterWidget::setAllPartsVisible);
 
         // 交互操作手感模式持久化 (3dmaster.ini)
-        connect(m_sidebar, &MasterSidebar::sigNavigationPresetChanged, this, [this](MasterWidget::NavigationPreset preset) {
+        connect(m_sidebar, &MasterSidebar::sigNavigationPresetChanged, this, [this, file = settings.file](MasterWidget::NavigationPreset preset) {
             if (m_widget) {
                 m_widget->setNavigationPreset(preset);
             }
-            QSettings settings(getSettingsFilePath(), QSettings::IniFormat);
-            settings.setValue("Navigation/Preset", static_cast<int>(preset));
-            settings.sync();
+            if (!viewer_settings::savePreset(file, static_cast<int>(preset))) {
+                const auto message = master_i18n::tr("当前预览已应用，但导航设置未能保存。",
+                                                     "Applied to this preview, but navigation settings could not be saved.");
+                traceLog(message + " " + file);
+                emit sigCommand(VCT_ShowToastMsg, message);
+            }
         });
 
-        // 读取持久化交互手感配置 (默认西门子 UG NX)
-        QSettings settings(getSettingsFilePath(), QSettings::IniFormat);
-        int savedPresetInt = settings.value("Navigation/Preset", static_cast<int>(MasterWidget::NavigationPreset::UG_NX)).toInt();
-        auto savedPreset = static_cast<MasterWidget::NavigationPreset>(savedPresetInt);
+        auto savedPreset = static_cast<MasterWidget::NavigationPreset>(settings.preset);
         m_sidebar->setNavigationPreset(savedPreset);
         m_widget->setNavigationPreset(savedPreset);
 
@@ -170,7 +166,7 @@ void MasterViewer::startAsyncLoad(const QString& filePath) {
         return;
     }
 
-    if (m_currentLoadingPath == filePath && m_workerThread && m_workerThread->isRunning()) {
+    if (m_currentLoadingPath == filePath && m_load) {
         traceLog("startAsyncLoad: Already loading this file, skipping duplicate");
         return;
     }
@@ -188,37 +184,39 @@ void MasterViewer::startAsyncLoad(const QString& filePath) {
     // 触发官方状态变更：Loading 中
     emit sigCommand(VCT_StateChange, VCV_Loading);
 
-    // 线程生命周期管理：不设 parent 为 this，由 finished 信号安全触发 deleteLater
-    m_workerThread = new QThread();
-    m_worker = new ModelLoaderWorker(filePath);
-    m_worker->moveToThread(m_workerThread);
-
-    connect(m_workerThread, &QThread::started, m_worker, &ModelLoaderWorker::startLoading);
-
-    connect(m_worker, &ModelLoaderWorker::sigProgress, this, [this, currentReqId](int pct, const QString& status) {
-        if (currentReqId != m_loadRequestId) return;
-        if (m_widget) {
-            m_widget->setLoading(true, QString("%1 (%2%)").arg(status).arg(pct));
+    auto job = std::make_shared<ViewerLoad>();
+    job->receiver = this;
+    m_load = job;
+    m_pool.start([job, filePath, currentReqId]() {
+        ModelLoaderWorker worker(filePath);
+        {
+            QMutexLocker guard(&job->lock);
+            auto* viewer = job->receiver;
+            if (!viewer) return; // cancelled while in the pool queue
+            job->worker = &worker;
+            // Context-bound queued calls are removed when the receiver dies;
+            // the generation guard also rejects stale calls on a living viewer.
+            connect(&worker, &ModelLoaderWorker::sigProgress, viewer,
+                [viewer, currentReqId](int pct, const QString& msg) {
+                    if (currentReqId == viewer->m_loadRequestId && viewer->m_widget)
+                        viewer->m_widget->setLoading(true, QString("%1 (%2%)").arg(msg).arg(pct));
+                }, Qt::QueuedConnection);
+            connect(&worker, &ModelLoaderWorker::sigFinished, viewer,
+                [viewer, currentReqId](ModelDataPtr model) {
+                    if (currentReqId == viewer->m_loadRequestId) viewer->onModelLoaded(model);
+                }, Qt::QueuedConnection);
+            connect(&worker, &ModelLoaderWorker::sigFailed, viewer,
+                [viewer, currentReqId](const QString& error) {
+                    if (currentReqId == viewer->m_loadRequestId) viewer->onModelLoadFailed(error);
+                }, Qt::QueuedConnection);
         }
+        // Unpublish the worker before its C++ destructor, including on unwind.
+        const auto unpublish = qScopeGuard([&] {
+            QMutexLocker guard(&job->lock);
+            job->worker = nullptr;
+        });
+        worker.startLoading();
     });
-
-    connect(m_worker, &ModelLoaderWorker::sigFinished, this, [this, currentReqId](ModelDataPtr model) {
-        if (currentReqId != m_loadRequestId) return;
-        onModelLoaded(model);
-    });
-
-    connect(m_worker, &ModelLoaderWorker::sigFailed, this, [this, currentReqId](const QString& err) {
-        if (currentReqId != m_loadRequestId) return;
-        onModelLoadFailed(err);
-    });
-
-    // 线程安全退出与对象析构
-    connect(m_worker, &ModelLoaderWorker::sigFinished, m_workerThread, &QThread::quit);
-    connect(m_worker, &ModelLoaderWorker::sigFailed, m_workerThread, &QThread::quit);
-    connect(m_workerThread, &QThread::finished, m_worker, &QObject::deleteLater);
-    connect(m_workerThread, &QThread::finished, m_workerThread, &QObject::deleteLater);
-
-    m_workerThread->start();
 }
 
 void MasterViewer::onModelLoaded(ModelDataPtr model) {
@@ -269,29 +267,13 @@ void MasterViewer::onCancelRequested() {
     onModelLoadFailed(master_i18n::tr("加载已取消", "Loading cancelled"));
 }
 
-void MasterViewer::cancelPendingLoad(bool waitForUnload) {
+void MasterViewer::cancelPendingLoad() {
+    ++m_loadRequestId;
     m_currentLoadingPath.clear();
-    ++m_loadRequestId; // 使旧请求的回调栅栏全部失效，杜绝任何迟到回调
-    if (m_worker) {
-        m_worker->disconnect(this); // 立即切断旧 worker 与本窗口的所有信号连接
-        m_worker->requestCancel();  // 触发原子标记与 OcctCancelIndicator 中断
-    }
-    if (QThread* th = m_workerThread) {
-        th->requestInterruption();
-        if (th->isRunning()) {
-            th->quit();
-            // GUI 线程只等一小段宽限期：响应取消的解析器通常在这段时间内
-            // 退出，避免新旧两个解析器并发碰 OCCT；不响应取消的解析器则
-            // 脱离（结果已被 requestId 栅栏丢弃，线程 finished 后自回收），
-            // 不再让快速切换/切回缓存预览把 GUI 最多冻结 5 秒。只有析构
-            // 路径（宿主可能随即卸载 DLL）才等满 5000ms，冻结有界。
-            const int graceMs = waitForUnload ? 5000 : 250;
-            if (!th->wait(graceMs)) {
-                traceLog(QString("cancelPendingLoad: parser did not stop within %1 ms, detaching thread").arg(graceMs));
-                m_worker.clear();
-                m_workerThread.clear();
-            }
-        }
+    if (auto job = std::move(m_load)) {
+        QMutexLocker guard(&job->lock);
+        job->receiver = nullptr;
+        if (job->worker) job->worker->requestCancel(); // atomic; no parser join here
     }
 }
 

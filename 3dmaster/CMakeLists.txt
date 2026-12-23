@@ -20,8 +20,7 @@ else()
     include(FetchContent)
     FetchContent_Declare(SeerSdk
         GIT_REPOSITORY https://github.com/ccseer/Seer-sdk.git
-        GIT_TAG        main
-        GIT_SHALLOW    TRUE
+        GIT_TAG        e3057e702a29bb0e35378e59f62415787902c093
     )
     FetchContent_MakeAvailable(SeerSdk)
     set(SEER_SDK_HEADER "${seersdk_SOURCE_DIR}/seer/viewerbase.h")

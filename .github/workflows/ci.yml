@@ -14,6 +14,9 @@ jobs:
         with:
           submodules: true
 
+      - name: Verify canonical packaging contract
+        run: python -m unittest discover -s tools
+
       - name: Install dependencies
         run: |
           sudo apt-get update
