@@ -18,6 +18,8 @@
 > 🤖 **懒得自己手动下载配置？** 直接把下方 **[AI Agent 一键安装 Prompt](#-ai-agent-一键安装-prompt)** 复制发给你的 AI Agent（Antigravity / Claude Code / Cursor / Grok 等），它就能自动下载最新版并指导你完成安装！
 > **Let an AI Agent install it for you:** Copy the **[AI Agent Install Prompt](#-ai-agent-install-prompt)** below and send it to your AI Agent (Antigravity, Claude Code, Cursor, Grok, etc.) to download, stage, and walk you through the setup!
 
+**目录 / Contents：** [为什么做这个项目](#-为什么做这个项目) · [核心特性](#-核心特性) · [安装指南](#-安装指南) · [安装包格式与升级注意事项](#-安装包格式与升级注意事项) · [常见问题与排错](#-常见问题与排错) · [编译构建](#-编译构建) · [姐妹项目](#-姐妹项目) · [许可证](#-许可证) · [English](#-english)
+
 ---
 
 ## 💡 为什么做这个项目？
@@ -95,6 +97,15 @@ Seer安装目录\plugins\3dmaster\
 
 ---
 
+## 📦 安装包格式与升级注意事项
+
+- Seer 4.5.10+ 统一安装器 / `seer.plugins.install`：使用 **canonical-windows-x64.zip**，平铺根目录并带 Canonical v1 manifest。不要自行解压再打包，也不要同时安装两种资产。
+- 旧版 / 手动安装：使用原来的 **windows-x64.zip**，内含 `3dmaster/` 文件夹。两个 ZIP 里的 DLL 与运行时依赖相同。已发布的历史压缩包不会被修改。
+- 导航设置保存在 `<GenericConfigLocation>/3dmaster/seer/3dmaster.ini`。首次运行会导入旧的插件侧 INI（或按宿主回退）；插件不会写入安装目录。若从改过 INI 的旧版本升级，**请先备份再删除旧插件**，并在首次预览前把备份放到新 DLL 同目录。保存失败只影响当前这次预览，并会给出警告。
+- 切换文件时会取消旧请求，且不等待 GUI 线程。每个插件实例的解析并发上限为 2。真正卸载插件时，工厂会先排空私有线程池再允许 DLL 卸载：不响应取消的解析器可能延迟**卸载**，不影响普通的文件切换。
+
+---
+
 ## ❓ 常见问题与排错
 
 - **预览 STEP / IGES 时出现红色 3D 大字 "Failed to load"**：
@@ -110,30 +121,39 @@ Seer安装目录\plugins\3dmaster\
 
 ## 💻 编译构建
 
-> **普通用户无需自行编译！** [Releases 页面](https://github.com/luxp1990/3dmaster-seer/releases)已提供开箱即用的预编译版本（内置 `3dmaster.dll`、OCCT 8.0、TBB 及 VC++ 运行时，无需安装 Visual Studio、Qt 或 OCCT），直接按上方「📦 安装指南」下载解压即可使用。以下仅面向需要从源码二次开发或自行构建的开发者：
+> **普通用户无需自行编译。** [Releases 页面](https://github.com/luxp1990/3dmaster-seer/releases)已提供开箱即用的预编译版本（内置 `3dmaster.dll`、OCCT 8.0、TBB 及 VC++ 运行时，无需安装 Visual Studio、Qt 或 OCCT），按上方「📦 安装指南」下载解压即可。以下仅面向需要从源码二次开发或自行构建的开发者。本项目免费开源。
 
-- **环境依赖**：Windows 10 / 11 (x64)、Visual Studio 2022 (MSVC v143, C++17)、Qt 6.8.2 (MSVC 2022 64-bit)、OpenCASCADE Technology (OCCT) 8.0.0、Seer SDK、本仓的 `core` 子模块（[3dmaster-core](https://github.com/luxp1990/3dmaster-core)）。
-- **先拉子模块**。解析与渲染在 `core/`，漏掉子模块时 CMake 找不到源码：
+需要 Windows 10 / 11 (x64)、CMake 3.20+、Visual Studio 2022 (MSVC v143, C++17)、Qt 6.8.2 (MSVC 2022 64-bit)、OpenCASCADE Technology (OCCT) 8.0.0、Seer SDK，以及本仓的 `core` 子模块（[3dmaster-core](https://github.com/luxp1990/3dmaster-core)）。
+
+解析与渲染在 `core/`。先检出子模块，再配置：
+
 ```powershell
 git clone --recurse-submodules https://github.com/luxp1990/3dmaster-seer.git
 cd 3dmaster-seer
 git submodule update --init --recursive
-```
-- **目录约定**（相对仓库根；`occt/`、`qt6/`、`Seer-sdk/` 已在 `.gitignore` 中，需自行准备，不要提交）：
-  - `core/`：git submodule。宿主 `3dmaster/CMakeLists.txt` 通过 `add_subdirectory(../core)` 链接 `3dmaster_core`。
-  - `occt/`：OCCT 8.0.0。CMake 检查 `occt/inc`，链接 `occt/win64/vc14/lib`；打包运行时 DLL 来自 `occt/win64/vc14/bin`（与 `.github/workflows/release.yml` 一致）。没有 `occt/inc` 时只会编出关闭 OCCT 的测试配置，不能得到完整插件。
-  - `Seer-sdk/`：可选的本地检出。若存在 `Seer-sdk/CMakeLists.txt`，CMake 直接 `add_subdirectory`；否则配置阶段用 **FetchContent** 从 <https://github.com/ccseer/Seer-sdk.git> 拉取 `main`（`GIT_SHALLOW`）。
-  - Qt 6.8.2：不放进源码树。CMake 只通过 `find_package(Qt6)` 查找 `Core Gui Widgets OpenGL OpenGLWidgets`。把 MSVC 2022 64-bit kit 放进 `CMAKE_PREFIX_PATH`（官方安装目录，或 gitignore 约定的本地 `qt6/`，例如 `qt6/msvc2022_64`）。插件在 Seer 进程内加载，发行包不捆绑 Qt DLL。
-```powershell
+
 cmake -B build -S 3dmaster -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="C:\Qt\6.8.2\msvc2022_64"
 cmake --build build --config Release --target 3dmaster
 ```
+
+目录约定（相对仓库根）。`occt/`、`qt6/`、`Seer-sdk/` 已在 `.gitignore` 中，需自行准备：
+
+- `core/`：git submodule。`3dmaster/CMakeLists.txt` 通过 `add_subdirectory(../core)` 链接 `3dmaster_core`。
+- `occt/`：OCCT 8.0.0。CMake 检查 `occt/inc`，链接 `occt/win64/vc14/lib`；打包运行时 DLL 来自 `occt/win64/vc14/bin`（与 `.github/workflows/release.yml` 一致）。没有 `occt/inc` 时，CMake 会给出警告，并编出关闭 OCCT 的网格预览 / 测试配置；完整 STEP / IGES / glTF 插件需要这份 OCCT。
+- `Seer-sdk/`：可选的本地检出。若存在 `Seer-sdk/CMakeLists.txt`，CMake 直接 `add_subdirectory`；否则配置阶段用 **FetchContent** 从 <https://github.com/ccseer/Seer-sdk.git> 拉取钉死的提交 `e3057e702a29bb0e35378e59f62415787902c093`。
+- Qt 6.8.2：不放进源码树。CMake 通过 `find_package(Qt6)` 查找 `Core Gui Widgets OpenGL OpenGLWidgets`。把 MSVC 2022 64-bit kit 放进 `CMAKE_PREFIX_PATH`（官方安装目录，或 gitignore 约定的本地 `qt6/`，例如 `qt6/msvc2022_64`）。插件在 Seer 进程内加载，发行包不捆绑 Qt DLL。
 
 ---
 
 ## 🤝 姐妹项目
 
 - 🔍 **[3dmaster-quicklook](https://github.com/luxp1990/3dmaster-quicklook)**：面向 Windows **QuickLook** 用户的同核 3D/CAD 预览插件。
+
+---
+
+## 📄 许可证
+
+本项目以 [MIT License](LICENSE) 免费开源，可自由使用、修改与分发。OCCT 等第三方组件遵循各自许可证。
 
 ---
 
@@ -200,26 +220,36 @@ Please install or update the 3dmaster-seer 3D preview plugin for Seer on my Wind
 
 *(For classic/portable Seer, copy the extracted `3dmaster` folder as a whole into `<Seer>\plugins\`, so that `3dmaster.dll` is at `<Seer>\plugins\3dmaster\3dmaster.dll`. On upgrade, quit Seer first, delete the old folder — including legacy names such as `seerstepviewer` and `3dmaster-old` — and do not extract over the old folder.)*
 
+### Installation formats and preferences
+
+* Seer 4.5.10+ unified installer / `seer.plugins.install`: use the **canonical-windows-x64.zip** asset, with a flat root and Canonical v1 manifest. Do not unpack/repack it or install both assets.
+* Older/manual installs: use the original **windows-x64.zip** containing the `3dmaster/` folder. Both ZIPs contain the same DLL and runtime dependencies. No changes are made to already published archives.
+* Navigation settings live in `<GenericConfigLocation>/3dmaster/seer/3dmaster.ini`. On first use, the old plugin-side INI (or legacy per-host fallback) is imported; the plugin never writes to the installed folder. If upgrading an older release with a custom INI, **save a copy before deleting the old plugin** and place it beside the newly installed DLL before its first preview. A failed save applies only to the current preview and shows a warning.
+* A viewer switch cancels the old request without waiting on the GUI thread. Parser concurrency is capped at two per plugin instance. At a real plugin unload, the factory drains its private thread pool before the DLL can be unmapped: a non-cooperative parser may delay **unload**, not ordinary file switching.
+
 ### Build from source
 
-Ordinary users should use the prebuilt Release. This section is for people building the Seer host shell.
+Ordinary users should use the prebuilt Release. This section is for people building the Seer host shell. The project is free and open source.
 
-- **Toolchain**: Windows 10 / 11 (x64), Visual Studio 2022 (MSVC v143, C++17), Qt 6.8.2 (MSVC 2022 64-bit), OpenCASCADE Technology (OCCT) 8.0.0, the Seer SDK, and this repo's `core` submodule ([3dmaster-core](https://github.com/luxp1990/3dmaster-core)).
-- **Initialize the submodule** before configuring. Parsers and the renderer live in `core/`:
+You need Windows 10 / 11 (x64), CMake 3.20+, Visual Studio 2022 (MSVC v143, C++17), Qt 6.8.2 (MSVC 2022 64-bit), OpenCASCADE Technology (OCCT) 8.0.0, the Seer SDK, and this repo's `core` submodule ([3dmaster-core](https://github.com/luxp1990/3dmaster-core)).
+
+Parsers and the renderer live in `core/`. Initialize the submodule, then configure:
+
 ```powershell
 git clone --recurse-submodules https://github.com/luxp1990/3dmaster-seer.git
 cd 3dmaster-seer
 git submodule update --init --recursive
-```
-- **Directory layout** (repo root). `occt/`, `qt6/`, and `Seer-sdk/` are gitignored and must be supplied locally:
-  - `core/`: git submodule. `3dmaster/CMakeLists.txt` pulls it in with `add_subdirectory(../core)` and links `3dmaster_core`.
-  - `occt/`: OCCT 8.0.0. CMake looks for `occt/inc` and links `occt/win64/vc14/lib`. Packaged runtime DLLs come from `occt/win64/vc14/bin` (same paths as `.github/workflows/release.yml`). Without `occt/inc`, CMake only builds the OCCT-disabled test configuration.
-  - `Seer-sdk/`: optional local checkout. If `Seer-sdk/CMakeLists.txt` exists, CMake uses `add_subdirectory`. Otherwise configure-time **FetchContent** clones <https://github.com/ccseer/Seer-sdk.git> at `main` (`GIT_SHALLOW`).
-  - Qt 6.8.2 is not vendored. CMake resolves it with `find_package(Qt6)` (`Core`, `Gui`, `Widgets`, `OpenGL`, `OpenGLWidgets`). Put the MSVC 2022 64-bit kit on `CMAKE_PREFIX_PATH` — either a normal Qt install or the gitignored `qt6/` tree (for example `qt6/msvc2022_64`). The plugin loads inside Seer, so the Release zip does not bundle Qt DLLs.
-```powershell
+
 cmake -B build -S 3dmaster -G "Visual Studio 17 2022" -A x64 -DCMAKE_PREFIX_PATH="C:\Qt\6.8.2\msvc2022_64"
 cmake --build build --config Release --target 3dmaster
 ```
+
+Directory layout (repo root). `occt/`, `qt6/`, and `Seer-sdk/` are gitignored and must be supplied locally:
+
+- `core/`: git submodule. `3dmaster/CMakeLists.txt` pulls it in with `add_subdirectory(../core)` and links `3dmaster_core`.
+- `occt/`: OCCT 8.0.0. CMake looks for `occt/inc` and links `occt/win64/vc14/lib`. Packaged runtime DLLs come from `occt/win64/vc14/bin` (same paths as `.github/workflows/release.yml`). Without `occt/inc`, CMake emits a warning and builds the OCCT-disabled mesh / test configuration. A full STEP / IGES / glTF plugin needs this OCCT tree.
+- `Seer-sdk/`: optional local checkout. If `Seer-sdk/CMakeLists.txt` exists, CMake uses `add_subdirectory`. Otherwise configure-time **FetchContent** clones <https://github.com/ccseer/Seer-sdk.git> at the pinned commit `e3057e702a29bb0e35378e59f62415787902c093`.
+- Qt 6.8.2 is not vendored. CMake resolves it with `find_package(Qt6)` (`Core`, `Gui`, `Widgets`, `OpenGL`, `OpenGLWidgets`). Put the MSVC 2022 64-bit kit on `CMAKE_PREFIX_PATH` — either a normal Qt install or the gitignored `qt6/` tree (for example `qt6/msvc2022_64`). The plugin loads inside Seer, so the Release zip does not bundle Qt DLLs.
 
 ### Sister Project
 
@@ -227,11 +257,4 @@ cmake --build build --config Release --target 3dmaster
 
 ### License
 
-Open-sourced under the [MIT License](LICENSE).
-
-### Installation formats and preferences
-
-* Seer 4.5.10+ unified installer / `seer.plugins.install`: use the **canonical-windows-x64.zip** asset, with a flat root and Canonical v1 manifest. Do not unpack/repack it or install both assets.
-* Older/manual installs: use the original **windows-x64.zip** containing the `3dmaster/` folder. Both ZIPs contain the same DLL and runtime dependencies. No changes are made to already published archives.
-* Navigation settings live in `<GenericConfigLocation>/3dmaster/seer/3dmaster.ini`. On first use, the old plugin-side INI (or legacy per-host fallback) is imported; the plugin never writes to the installed folder. If upgrading an older release with a custom INI, **save a copy before deleting the old plugin** and place it beside the newly installed DLL before its first preview. A failed save applies only to the current preview and shows a warning.
-* A viewer switch cancels the old request without waiting on the GUI thread. Parser concurrency is capped at two per plugin instance. At a real plugin unload, the factory drains its private thread pool before the DLL can be unmapped: a non-cooperative parser may delay **unload**, not ordinary file switching.
+Open-sourced under the [MIT License](LICENSE). Free to use, modify, and distribute. Third-party components such as OCCT keep their own licenses.

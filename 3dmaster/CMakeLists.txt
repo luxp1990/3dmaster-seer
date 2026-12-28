@@ -42,6 +42,10 @@ set(HEADERS
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc")
     set(OCCT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc")
 else()
+    message(WARNING
+        "OCCT not found at '${CMAKE_CURRENT_SOURCE_DIR}/../occt/inc'. "
+        "Building a mesh-only configuration without STEP/IGES/glTF support. "
+        "Place OCCT 8.0.0 at <repo>/occt (with inc/) for a full plugin build.")
     set(3DMASTER_CORE_DISABLE_OCCT ON CACHE BOOL "" FORCE)
 endif()
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/../core" "${CMAKE_CURRENT_BINARY_DIR}/3dmaster_core")
