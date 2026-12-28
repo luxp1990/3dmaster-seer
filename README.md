@@ -3,7 +3,7 @@
 > **面向 Windows Seer 的离线、轻量、免费 3D / CAD 预览插件：不用打开重型 CAD，空格即可预览 STEP / IGES 等通用格式（OpenCASCADE 内核）**  
 > **Offline, lightweight, and free 3D / CAD preview plugin for Windows Seer. Press Spacebar to preview STEP / IGES and other common formats without opening a heavy CAD application. Powered by OpenCASCADE (OCCT).**
 
-[v1.2.9 更新说明 / What changed](docs/releases/v1.2.9.md)
+[v1.2.10 更新说明 / What changed](docs/releases/v1.2.10.md)
 
 [🇨🇳 中文介绍](#-为什么做这个项目) | [🇺🇸 English](#-english)
 
